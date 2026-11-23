@@ -786,6 +786,31 @@
     }
   }
 
+  .options-credits {
+    margin-block-start: 0.75rem;
+    padding-block-start: 0.6rem;
+    border-block-start: 2px dashed rgb(24 24 24 / 0.2);
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: rgb(24 24 24 / 0.82);
+
+    & a {
+      color: var(--ink);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+
+      &:hover {
+        opacity: 0.75;
+      }
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: 2px;
+      }
+    }
+  }
+
   /* Startup Player Name Modal */
   dialog:modal {
     overscroll-behavior: contain;

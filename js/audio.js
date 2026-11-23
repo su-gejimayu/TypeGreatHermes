@@ -92,72 +92,60 @@
       this._nextMusicNoteTime = 0;
       this._musicStep = 0;
 
+      this._speechSeq = 0;
+      this._speechChain = Promise.resolve();
+      this._activeSpeechSource = null;
+      this._activeSpeechCount = 0;
+      this._pendingGestureSpeech = null;
+      this._clipRawCache = new Map();
+      this._clipBufferCache = new Map();
+      this._speechTimer = null;
+
       this._initVoices();
       this._initVisibilityHandling();
+      this._preloadStartupClips();
+    }
+
+    _preloadStartupClips() {
+      if (!this._canUsePackagedVoice()) return;
+      const introUrl = window.hermesVoipiTTS.getClipUrl(
+        'Well hello there, young scholar! I am Hermes the wise old typewriter. Pray tell, what is your name?'
+      );
+      if (introUrl) {
+        this._fetchClipBytes(introUrl).catch(() => {});
+      }
+      window.hermesVoipiTTS.warmup?.();
+    }
+
+    _canUsePackagedVoice() {
+      const hasAudioCtx =
+        typeof window !== 'undefined' &&
+        Boolean(window.AudioContext || window.webkitAudioContext);
+      return Boolean(
+        hasAudioCtx &&
+          typeof window.hermesVoipiTTS === 'object' &&
+          window.hermesVoipiTTS !== null &&
+          window.hermesVoipiTTS.isSupported?.()
+      );
+    }
+
+    _ensureAudioContext() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      return this.ctx;
     }
 
     _initVoices() {
-      if (!('speechSynthesis' in window)) return;
+      // Fallback profile used only when Web Audio / WASM packaged voice is unavailable.
       this._pickVoice = () => {
-        const voices = window.speechSynthesis.getVoices() || [];
-        if (!voices.length) return;
-
-        const enVoices = voices.filter((v) => /^en(-|_|$)/i.test(v.lang));
-
-        // Exclude known female voices and creepy/robotic novelty voices so Hermes is always a whimsical male voice
-        const femaleOrNoveltyExclude =
-          /\b(samantha|karen|victoria|fiona|moira|tessa|veena|allison|ava|susan|zoe|nicky|monica|paulina|satu|kyoko|mei-jia|sin-ji|ting-ting|lekha|mariska|milena|laura|ellen|luciana|joana|ioana|alva|kanya|damayanti|alice|amelie|anna|carmit|sara|nora|melina|yelda|zosia|uzma|zira|hazel|heera|aria|jenny|michelle|sonia|libby|maisie|natasha|clara|molly|leah|yan|neerja|female|woman|girl|albert|bad news|bahh|bells|boing|bubbles|cellos|deranged|good news|hysterical|jester|organ|pipe organ|superstar|trinoids|whisper|wobble|zarvox|grandma|kathy|princess|sandy|shelley|flo)\b/i;
-
-        const nonFemalePool = enVoices.filter((v) => !femaleOrNoveltyExclude.test(v.name));
-
-        // Higher-pitched whimsical wise-old-man voice profiles in priority order.
-        // Warm storyteller/elder voices get a lively pitch lift (1.42-1.50x) and slightly
-        // unhurried scholarly cadence (0.95x) so Hermes sounds whimsical, sage-like, and bright.
-        const wiseWhimsicalProfiles = [
-          { match: 'Grandpa', pitch: 1.42, rate: 0.95 }, // Elderly quaver + high whimsical pitch
-          { match: 'Arthur', pitch: 1.48, rate: 0.95 }, // Distinguished British storyteller lifted high
-          { match: 'Oliver', pitch: 1.48, rate: 0.95 },
-          { match: 'Daniel', pitch: 1.48, rate: 0.95 },
-          { match: 'Lee', pitch: 1.46, rate: 0.95 },
-          { match: 'Gordon', pitch: 1.46, rate: 0.95 },
-          { match: 'Google UK English Male', pitch: 1.46, rate: 0.95 },
-          { match: 'Microsoft George', pitch: 1.46, rate: 0.95 },
-          { match: 'Microsoft Ryan', pitch: 1.46, rate: 0.95 },
-          { match: 'Microsoft William', pitch: 1.46, rate: 0.95 },
-          { match: 'Microsoft Thomas', pitch: 1.46, rate: 0.95 },
-          { match: 'Microsoft Liam', pitch: 1.44, rate: 0.95 },
-          { match: 'Microsoft Guy', pitch: 1.46, rate: 0.95 },
-          { match: 'Microsoft Mark', pitch: 1.48, rate: 0.95 },
-          { match: 'Microsoft David', pitch: 1.5, rate: 0.95 },
-          { match: 'Aaron', pitch: 1.46, rate: 0.95 },
-          { match: 'Alex', pitch: 1.46, rate: 0.95 },
-          { match: 'Rishi', pitch: 1.44, rate: 0.95 },
-          { match: 'Ralph', pitch: 1.44, rate: 0.95 },
-          { match: 'Reed', pitch: 1.42, rate: 0.95 },
-          { match: 'Rocko', pitch: 1.42, rate: 0.95 },
-          { match: 'Eddy', pitch: 1.42, rate: 0.95 },
-          { match: 'Fred', pitch: 1.42, rate: 0.95 },
-          { match: 'Junior', pitch: 1.24, rate: 0.95 }
-        ];
-
-        for (const profile of wiseWhimsicalProfiles) {
-          const found = nonFemalePool.find((v) => v.name.includes(profile.match));
-          if (found) {
-            this.preferredVoice = found;
-            this.voiceProfile = { pitch: profile.pitch, rate: profile.rate };
-            return;
-          }
-        }
-
-        // Next fallback: any voice explicitly labeled Male
-        const labeledMale = nonFemalePool.find((v) => /\bmale\b/i.test(v.name));
-        this.preferredVoice =
-          labeledMale || nonFemalePool[0] || enVoices[0] || voices[0];
+        this.preferredVoice = null;
         this.voiceProfile = { pitch: 1.46, rate: 0.95 };
       };
-
       this._pickVoice();
-      window.speechSynthesis.addEventListener?.('voiceschanged', this._pickVoice);
     }
 
     _initVisibilityHandling() {
@@ -172,14 +160,16 @@
     }
 
     unlock() {
-      if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) {
-          this.ctx = new AudioCtx();
-        }
-      }
+      this._ensureAudioContext();
       if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
+        this.ctx
+          .resume()
+          .then(() => {
+            this._flushPendingGestureSpeech();
+          })
+          .catch(() => {});
+      } else if (this.ctx && this.ctx.state === 'running') {
+        this._flushPendingGestureSpeech();
       }
       if (this.ctx) {
         this._ensureMusicBus();
@@ -191,8 +181,11 @@
 
     setSoundEnabled(enabled) {
       this.soundEnabled = Boolean(enabled);
-      if (!this.soundEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      if (!this.soundEnabled) {
+        this._cancelPackagedSpeech();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
       }
       this._syncMusicPlayback();
     }
@@ -209,13 +202,293 @@
 
     setVoiceEnabled(enabled) {
       this.voiceEnabled = Boolean(enabled);
-      if (!this.voiceEnabled && 'speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
+      if (!this.voiceEnabled) {
+        this._cancelPackagedSpeech();
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      }
+    }
+
+    _normalizeSpeechText(text) {
+      // Prevent OS speech synthesizers from saying "Capital F, Capital O, Capital X"
+      // whenever an isolated uppercase letter appears in the utterance string.
+      return String(text).replace(/\b([A-Z])\b/g, (match) => {
+        if (match === 'I') return 'I';
+        if (match === 'A') return 'ay';
+        return match.toLowerCase();
+      });
+    }
+
+    _duckMusicForSpeech(durationMs = 2400) {
+      this.isSpeechDucking = true;
+      this._updateMusicBusGain();
+      clearTimeout(this._speechDuckTimer);
+      this._speechDuckTimer = setTimeout(() => {
+        if (this._activeSpeechCount <= 0) {
+          this.isSpeechDucking = false;
+          this._updateMusicBusGain();
+        }
+      }, durationMs);
+    }
+
+    _clearSpeechDucking() {
+      clearTimeout(this._speechDuckTimer);
+      if (this._activeSpeechCount <= 0) {
+        this.isSpeechDucking = false;
+        this._updateMusicBusGain();
+      }
+    }
+
+    _cancelPackagedSpeech() {
+      clearTimeout(this._speechTimer);
+      this._speechSeq += 1;
+      this._pendingGestureSpeech = null;
+      if (this._activeSpeechSource) {
+        const src = this._activeSpeechSource;
+        this._activeSpeechSource = null;
+        try {
+          src.stop();
+        } catch (_) {
+          // Source may already be stopped
+        }
+      }
+      this._activeSpeechCount = 0;
+      this._speechChain = Promise.resolve();
+      this._clearSpeechDucking();
+    }
+
+    _flushPendingGestureSpeech() {
+      if (!this._pendingGestureSpeech) return;
+      if (!this.soundEnabled || !this.voiceEnabled) {
+        this._pendingGestureSpeech = null;
+        return;
+      }
+      if (!this.ctx || this.ctx.state !== 'running') return;
+      const pending = this._pendingGestureSpeech;
+      this._pendingGestureSpeech = null;
+      this._speakPackaged(pending.spokenText, pending.opts);
+    }
+
+    async _fetchClipBytes(url) {
+      let pending = this._clipRawCache.get(url);
+      if (!pending) {
+        pending = fetch(url).then((res) => {
+          if (!res.ok) throw new Error(`Clip fetch failed: ${res.status}`);
+          return res.arrayBuffer();
+        });
+        this._clipRawCache.set(url, pending);
+      }
+      try {
+        return await pending;
+      } catch (err) {
+        this._clipRawCache.delete(url);
+        throw err;
+      }
+    }
+
+    async _prepareSpeechBuffer(spokenText) {
+      const voipi = window.hermesVoipiTTS;
+      const clipUrl = voipi.getClipUrl(spokenText);
+      if (clipUrl) {
+        const cached = this._clipBufferCache.get(clipUrl);
+        if (cached) return cached;
+        const raw = await this._fetchClipBytes(clipUrl);
+        const decoded = await this.ctx.decodeAudioData(raw.slice(0));
+        this._clipBufferCache.set(clipUrl, decoded);
+        return decoded;
+      }
+
+      const samples = await voipi.synthesize(spokenText);
+      if (!samples || !samples.length) return null;
+      const sampleRate = voipi.sampleRate || 24000;
+      const audioBuffer = this.ctx.createBuffer(1, samples.length, sampleRate);
+      audioBuffer.getChannelData(0).set(samples);
+      return audioBuffer;
+    }
+
+    _playSpeechBuffer(buffer, { rate = 1, detuneCents = 0, onStart = null, seq }) {
+      if (!buffer || !this.ctx || seq !== this._speechSeq) {
+        return Promise.resolve();
+      }
+      return new Promise((resolve) => {
+        if (!this.soundEnabled || !this.voiceEnabled || seq !== this._speechSeq) {
+          resolve();
+          return;
+        }
+        const source = this.ctx.createBufferSource();
+        source.buffer = buffer;
+        if (source.playbackRate?.setValueAtTime) {
+          source.playbackRate.setValueAtTime(rate, this.ctx.currentTime);
+        } else if (source.playbackRate) {
+          source.playbackRate.value = rate;
+        }
+        if (detuneCents && source.detune) {
+          if (source.detune.setValueAtTime) {
+            source.detune.setValueAtTime(detuneCents, this.ctx.currentTime);
+          } else {
+            source.detune.value = detuneCents;
+          }
+        }
+        source.connect(this.ctx.destination);
+
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          if (this._activeSpeechSource === source) {
+            this._activeSpeechSource = null;
+          }
+          this._activeSpeechCount = Math.max(0, this._activeSpeechCount - 1);
+          this._clearSpeechDucking();
+          resolve();
+        };
+
+        source.onended = finish;
+        this._activeSpeechSource = source;
+        this._activeSpeechCount += 1;
+
+        const durationMs = Math.max(
+          400,
+          Math.ceil((buffer.duration / Math.max(0.5, rate)) * 1000) + 350
+        );
+        this._duckMusicForSpeech(durationMs);
+
+        try {
+          source.start(0);
+          onStart?.();
+        } catch (_) {
+          finish();
+        }
+      });
+    }
+
+    _speakPackaged(spokenText, { mood = 'prompt', fast = false, queue = false, onStart = null }) {
+      this._ensureAudioContext();
+      if (!this.ctx || this.ctx.state !== 'running') {
+        // Autoplay blocked until first user gesture: pre-warm audio and store pending utterance
+        if (!queue) {
+          this._cancelPackagedSpeech();
+        }
+        this.preload(spokenText);
+        this._pendingGestureSpeech = {
+          spokenText,
+          opts: { mood, fast, queue, onStart }
+        };
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx
+            .resume()
+            .then(() => {
+              this._flushPendingGestureSpeech();
+            })
+            .catch(() => {});
+        }
+        return;
+      }
+
+      const PACKAGED_MOODS = {
+        prompt: { rate: 1.0, detune: 0 },
+        cheer: { rate: 1.05, detune: 60 },
+        echo: { rate: 1.02, detune: 30 },
+        oops: { rate: 0.96, detune: -50 }
+      };
+      const moodCfg = PACKAGED_MOODS[mood] || PACKAGED_MOODS.prompt;
+      const rate = moodCfg.rate * (fast ? 1.12 : 1);
+
+      if (!queue) {
+        this._cancelPackagedSpeech();
+      }
+      const seq = this._speechSeq;
+
+      // Start loading/synthesizing right away even if queued behind an active celebration line
+      const bufferPromise = this._prepareSpeechBuffer(spokenText);
+
+      this._speechChain = this._speechChain
+        .catch(() => {})
+        .then(async () => {
+          if (seq !== this._speechSeq || !this.soundEnabled || !this.voiceEnabled) return;
+          const buffer = await bufferPromise;
+          if (!buffer || seq !== this._speechSeq || !this.soundEnabled || !this.voiceEnabled) {
+            return;
+          }
+          await this._playSpeechBuffer(buffer, {
+            rate,
+            detuneCents: moodCfg.detune,
+            onStart,
+            seq
+          });
+        })
+        .catch(() => {
+          if (seq === this._speechSeq && 'speechSynthesis' in window) {
+            this._speakWithSpeechSynthesis(spokenText, { mood, fast, queue, onStart });
+          }
+        });
+    }
+
+    _speakWithSpeechSynthesis(
+      spokenText,
+      { mood = 'prompt', fast = false, queue = false, onStart = null } = {}
+    ) {
+      if (!('speechSynthesis' in window)) return;
+      const MOODS = {
+        prompt: { pitch: 0, rate: 1.0 },
+        cheer: { pitch: 0.14, rate: 1.05 },
+        echo: { pitch: 0.08, rate: 1.0 },
+        oops: { pitch: -0.06, rate: 0.97 }
+      };
+      const moodAdj = MOODS[mood] || MOODS.prompt;
+      const base = this.voiceProfile || { pitch: 1.46, rate: 0.95 };
+      const pitch = Math.min(2, Math.max(0.5, base.pitch + moodAdj.pitch));
+      const rate = base.rate * moodAdj.rate * (fast ? 1.12 : 1);
+
+      try {
+        if (!this.preferredVoice && this._pickVoice) {
+          this._pickVoice();
+        }
+        this._duckMusicForSpeech(2400);
+
+        if (!queue) {
+          window.speechSynthesis.cancel();
+        }
+        const utter = new SpeechSynthesisUtterance(spokenText);
+        if (this.preferredVoice) {
+          utter.voice = this.preferredVoice;
+          utter.lang = this.preferredVoice.lang;
+        }
+        utter.rate = rate;
+        utter.pitch = pitch;
+        utter.volume = 1;
+        utter.onstart = () => {
+          this._duckMusicForSpeech(2400);
+          onStart?.();
+        };
+        utter.onend = () => {
+          if (window.speechSynthesis.pending) return;
+          clearTimeout(this._speechDuckTimer);
+          this.isSpeechDucking = false;
+          this._updateMusicBusGain();
+        };
+        window.speechSynthesis.speak(utter);
+      } catch (_) {
+        // Ignore speech synthesis quirks gracefully
+      }
+    }
+
+    preload(text) {
+      if (!this.soundEnabled || !this.voiceEnabled) return;
+      if (!this._canUsePackagedVoice()) return;
+      const spokenText = this._normalizeSpeechText(text);
+      const clipUrl = window.hermesVoipiTTS.getClipUrl(spokenText);
+      if (clipUrl) {
+        this._fetchClipBytes(clipUrl).catch(() => {});
+      } else {
+        window.hermesVoipiTTS.preload(spokenText);
       }
     }
 
     /**
-     * Speak in Hermes's whimsical, higher-pitched wise-old-man voice.
+     * Speak in Hermes's consistent packaged character voice (VoiPi / KittenTTS).
+     * Falls back to Web Speech API only when Web Audio / WASM is unavailable.
      * @param {string} text
      * @param {object} [opts]
      * @param {'prompt'|'cheer'|'echo'|'oops'} [opts.mood] Expressive tone preset
@@ -236,7 +509,8 @@
       } = {}
     ) {
       if (!this.soundEnabled || !this.voiceEnabled) return;
-      if (!('speechSynthesis' in window)) return;
+      const usePackaged = this._canUsePackagedVoice();
+      if (!usePackaged && !('speechSynthesis' in window)) return;
 
       const now = performance.now();
       if (isBuzz && now - this.lastBuzzSpeechAt < 1800) {
@@ -246,74 +520,22 @@
         this.lastBuzzSpeechAt = now;
       }
 
-      // Mood presets lift or soften the voice's base pitch & pace for expression
-      const MOODS = {
-        prompt: { pitch: 0, rate: 1.0 },
-        cheer: { pitch: 0.14, rate: 1.05 },
-        echo: { pitch: 0.08, rate: 1.0 },
-        oops: { pitch: -0.06, rate: 0.97 }
-      };
-      const moodAdj = MOODS[mood] || MOODS.prompt;
-      const base = this.voiceProfile || { pitch: 1.46, rate: 0.95 };
-      const pitch = Math.min(2, Math.max(0.5, base.pitch + moodAdj.pitch));
-      const rate = base.rate * moodAdj.rate * (fast ? 1.12 : 1);
-
-      // Prevent OS speech synthesizers from saying "Capital F, Capital O, Capital X"
-      // whenever an isolated uppercase letter appears in the utterance string.
-      const spokenText = String(text).replace(/\b([A-Z])\b/g, (match) => {
-        if (match === 'I') return 'I';
-        if (match === 'A') return 'ay';
-        return match.toLowerCase();
-      });
-
-      const duckMusic = () => {
-        // Briefly duck happy thinking music while Hermes speaks aloud
-        this.isSpeechDucking = true;
-        this._updateMusicBusGain();
-        clearTimeout(this._speechDuckTimer);
-        this._speechDuckTimer = setTimeout(() => {
-          this.isSpeechDucking = false;
-          this._updateMusicBusGain();
-        }, 2400);
-      };
+      const spokenText = this._normalizeSpeechText(text);
 
       const run = () => {
         if (!this.soundEnabled || !this.voiceEnabled) return;
-        try {
-          if (!this.preferredVoice && this._pickVoice) {
-            this._pickVoice();
-          }
-          duckMusic();
-
-          if (!queue) {
-            window.speechSynthesis.cancel();
-          }
-          const utter = new SpeechSynthesisUtterance(spokenText);
-          if (this.preferredVoice) {
-            utter.voice = this.preferredVoice;
-            utter.lang = this.preferredVoice.lang;
-          }
-          utter.rate = rate;
-          utter.pitch = pitch;
-          utter.volume = 1;
-          utter.onstart = () => {
-            duckMusic();
-            onStart?.();
-          };
-          utter.onend = () => {
-            if (window.speechSynthesis.pending) return;
-            clearTimeout(this._speechDuckTimer);
-            this.isSpeechDucking = false;
-            this._updateMusicBusGain();
-          };
-          window.speechSynthesis.speak(utter);
-        } catch (_) {
-          // Ignore speech synthesis quirks gracefully
+        if (this._canUsePackagedVoice()) {
+          this._speakPackaged(spokenText, { mood, fast, queue, onStart });
+        } else {
+          this._speakWithSpeechSynthesis(spokenText, { mood, fast, queue, onStart });
         }
       };
 
       clearTimeout(this._speechTimer);
       if (delayMs > 0) {
+        if (usePackaged) {
+          this.preload(text);
+        }
         this._speechTimer = setTimeout(run, delayMs);
       } else {
         run();

@@ -655,11 +655,11 @@
     },
 
     /** Fresh challenge (first of the session, mode change, or skip) */
-    opening(item) {
+    opening(item, speakerName) {
       const line = isMultiCharItem(item)
         ? `${item.isBonus ? 'Bonus word! ' : ''}Can you spell the word ${item.word}?`
         : `Can you find ${charLabel(item.key)}?`;
-      return state.hasGreeted ? line : `Hi ${playerName()}! ${line}`;
+      return state.hasGreeted ? line : `Hi ${speakerName || playerName()}! ${line}`;
     },
 
     /** Follow-on challenge straight after a correct answer (referencing streak every 3-5 wins) */
@@ -2193,6 +2193,18 @@
       `${name}? Is that right? Press Y for Yes or N for No`,
       { mood: 'prompt' }
     );
+    if (!state.currentItem && state.mode === 'letters') {
+      const openingLine = state.deck?.[0]
+        ? VoiceScript.opening(state.deck[0], name)
+        : state.hasGreeted
+          ? null
+          : `Hi ${name}! Can you find the letter d?`;
+      if (openingLine) {
+        window.hermesAudio.preload?.(openingLine);
+      }
+    } else if (state.currentItem) {
+      window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${name}!`);
+    }
   }
 
   function updateStreakUI({ bumped = false } = {}) {
@@ -2327,6 +2339,7 @@
   }
 
   if (playerNameInput) {
+    let namePreloadTimer = 0;
     playerNameInput.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
       if (e.key.length === 1 || e.key === 'Backspace') {
@@ -2338,6 +2351,22 @@
     });
     playerNameInput.addEventListener('input', () => {
       if (nameEntryError) nameEntryError.hidden = true;
+      clearTimeout(namePreloadTimer);
+      const trimmed = playerNameInput.value.trim();
+      if (!trimmed) return;
+      namePreloadTimer = setTimeout(() => {
+        window.hermesAudio.preload?.(
+          `${trimmed}? Is that right? Press Y for Yes or N for No`
+        );
+        if (state.currentItem) {
+          window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${trimmed}!`);
+        } else if (state.mode === 'letters' && !state.hasGreeted) {
+          const openingLine = state.deck?.[0]
+            ? VoiceScript.opening(state.deck[0], trimmed)
+            : `Hi ${trimmed}! Can you find the letter d?`;
+          window.hermesAudio.preload?.(openingLine);
+        }
+      }, 200);
     });
   }
 
