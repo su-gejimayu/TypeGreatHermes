@@ -1,6 +1,6 @@
 # Type Great Hermes — Kid's Keyboard Adventure
 
-A free and open-source (GNU GPLv3) browser typing adventure for young learners starring **Hermes**, a friendly 1930s rubber-hose cartoon typewriter in a candlelit scholar's study.
+A free and open-source (GNU GPLv3) browser typing adventure for young learners starring **Hermes**, a friendly 1930s rubber-hose cartoon typewriter in a cozy Northern English antique & curiosity shop.
 
 Type Great Hermes works with both a real hardware keyboard and its on-screen mechanical keybed so toddlers and early learners can explore letters, numbers, and first words at their own pace with gentle hints, celebratory cartoon illustrations, custom procedural sound effects, and a consistent character voice across devices.
 
@@ -30,22 +30,23 @@ Instead of a hand-architected codebase or heavyweight build toolchain, every fea
 ## Design Philosophy & Learning Mechanics
 
 ### Calm Focus to Joyful Celebration
-Young kids are easily overwhelmed by noisy UIs. Each challenge begins inside a calm, high-contrast candlelit study so the child's attention stays on the prompt card and the typewriter keys. Pressing the right key triggers a radial colour burst, confetti, a bespoke 1930s cartoon illustration, custom per-item Web Audio sound effects, and spoken praise by name. Building a streak progressively warms and animates the study backdrop across four excitement stages (`calm` → `warm` → `grooving` → `party`).
+Young kids are easily overwhelmed by noisy UIs. Each challenge begins inside a calm, high-contrast antique shop so the child's attention stays on the prompt card and the typewriter keys. Pressing the right key triggers a radial colour burst, confetti, a bespoke 1930s cartoon illustration, custom per-item Web Audio sound effects, and short Northern English shopkeeper praise by name. Room colour warms cumulatively during the session without resetting on a single slip (with 1-slip grace before resetting the streak counter), building across four excitement stages (`calm` → `warm` → `grooving` → `party`).
 
 ### Tactile Rubber-Hose Character Design
-Hermes blends a vintage mint-green Hermes 3000 typewriter silhouette with classic 1930s rubber-hose animation:
-- Wide-set 1930s pie-cut eyes behind round wire-rimmed scholar spectacles, bushy silver-white eyebrows, and a moustache — with gaze-tracking pupils that look toward the next target key.
-- A stepped mechanical keybed (`0–9` number row + `A–Z` QWERTY rows) sized for young fingers.
-- Animated foreground gloved rubber-hose hands that reach for keys as they are pressed, wave at high streaks, and gently guide attention during hints.
+Hermes blends a vintage mint-green Hermes 3000 typewriter silhouette with classic 1930s rubber-hose animation and Northern English antique-shop charm:
+- Wide-set 1930s pie-cut eyes under expressive comic brows, a jaunty tweed flat cap perched on his shoulder, a burgundy polka-dot shopkeeper bow tie, burnished brass trim, and a bright open smile — with gaze-tracking pupils that look toward the next target key.
+- A cozy antique & curiosity shop counter and shelves filled with kid-spottable treasures (gramophone, porcelain teapot, steaming mug of Yorkshire tea, mantel clock, ship in a bottle, brass globe, spyglass telescope, leather curiosity suitcase, and a clickable brass counter service bell!).
+- A stepped mechanical keybed (`0–9` number row + `A–Z` QWERTY rows) sized for young fingers, plus animated foreground gloved rubber-hose hands that reach for keys as they are pressed, wave at high streaks, and gently guide attention during hints.
 
-### Frustration-Free Progressive Hints
+### Frustration-Free Progressive Hints & Milestones
 Kids shouldn't hit dead ends:
-- **Immediate Highlight (optional)**: Lights up the target key right away, or lets kids hunt independently first.
-- **5-Second Nudge**: Gently pulses the target key after a pause.
-- **10-Second Guide**: Adds a bouncing arrow and pointing rubber-hose hand directly to the key.
+- **Immediate Highlight (optional)** + **Listen Again** button right on the paper sheet (which speaks both the full word and active target letter).
+- **Wrong-Key Teaching**: When a child presses another letter or number key, Hermes gently names the key they tapped before pointing back to the target.
+- **5s / 10s / 15s Guide**: Key warms up to amber (`5s`), adds a bouncing red arrow (`10s`), and glides Hermes's gloved hand to the key (`15s`).
+- **Alphabet Champion Celebration**: Finishing `A → Z` in order unlocks a golden trophy modal and celebratory fanfare.
 
 ### Practice Modes & Settings
-At startup — right after confirming the player's name — Hermes asks both out loud and on screen what to work on today (clickable or selectable with keys `1`–`7`), and you can also switch anytime from the bottom-right **Settings** button (`#parent-options`):
+On a first visit, tapping the brass shop bell button unlocks audio cleanly so Hermes welcomes the child from syllable one; returning players jump straight back to their personalised welcome *"Welcome back, …!"* Activity Picker (with a quick **Switch player** link). Right after startup, Hermes asks both out loud and on screen what to work on today (clickable or selectable with keys `1`–`7`), and you can switch anytime from the bottom-right **Settings** button (`#parent-options`):
 - **7 Startup Activity Choices & Practice Modes**:
   - `The alphabet (in order)` (`A → Z`)
   - `Random letters` (shuffled `A – Z`)
@@ -55,7 +56,7 @@ At startup — right after confirming the player's name — Hermes asks both out
   - `4-Letter Words (30 Words)`
   - `5-Letter Words (20 Words)` — simple words curated for ages 4–8
   - `All Available Words (100 Words)` — 3-, 4-, and 5-letter words organized across Animals, Everyday Objects & Food, Nature & World, and Action Verbs
-- **Parent & Child Controls**: Fun Shuffle vs. In Order prompting, **Fast Mode** (shorter celebration hold between rounds), Happy Thinking Music toggle, Read Words Aloud toggle, Highlight Key Immediately toggle, Skip (`Next Prompt →`), a startup/mid-game **Player Name** dialog with spoken `Y` / `N` confirmation, and a persistent live / best streak tracker.
+- **Parent & Child Controls**: Fun Shuffle vs. In Order prompting, **Shop Music** selector (*Hidden Agenda*, *George Street Shuffle*, *Fairytale Waltz*), **Show Lowercase Pairs (`D d`)**, **Fast Mode**, **Calm Mode** (gentler motion), Happy Thinking Music toggle, Read Words Aloud toggle, Highlight Key Immediately toggle, **Change Activity**, **Change Your Name**, Skip (`Next Prompt →`), and a persistent live / best streak tracker.
 
 ---
 
@@ -63,10 +64,10 @@ At startup — right after confirming the player's name — Hermes asks both out
 
 - **Zero-Build Static Web App**: Plain semantic HTML5 ([`index.html`](index.html)), modular CSS ([`css/styles.css`](css/styles.css)), and vanilla browser JavaScript ([`js/words.js`](js/words.js), [`js/illustrations.js`](js/illustrations.js), [`js/piper-tts.js`](js/piper-tts.js), [`js/audio.js`](js/audio.js), [`js/app.js`](js/app.js)) — no bundler, transpiler, or server runtime required.
 - **Modern Web Platform CSS**: Organized with CSS `@layer`, custom properties, logical properties, Native Popover API (`popover="auto"`), `<dialog>`, and accessibility media support (`prefers-reduced-motion` and `forced-colors`), plus a subtle polite screen-reader live region (`#sr-announcer`).
-- **100% Inline Cartoon SVG Artwork ([`js/illustrations.js`](js/illustrations.js), [`index.html`](index.html))**: Every character scene — 26 letters, 10 countable woodland number scenes (`0–9`), 50 three-letter words, 30 four-letter words, and 20 five-letter words (136 illustrated items total), plus Hermes himself and the scholar's library study — is crisp vector SVG artwork with bold `#181818` ink lines.
-- **Procedural Web Audio Synthesizer ([`js/audio.js`](js/audio.js))**: Synthesizes mechanical key clacks, paper-feed carriage returns, typewriter bell dings, gentle "oops" buzzes, bespoke per-word/letter celebration SFX, and looping "happy thinking music" that automatically ducks whenever Hermes speaks.
+- **100% Inline Cartoon SVG Artwork ([`js/illustrations.js`](js/illustrations.js), [`index.html`](index.html))**: Every character scene — 26 letters, 10 countable woodland number scenes (`0–9`), 50 three-letter words, 30 four-letter words, and 20 five-letter words (136 illustrated items total), plus Hermes himself and the antique curiosity shop — is crisp vector SVG artwork with bold `#181818` ink lines.
+- **Procedural Web Audio Synthesizer & Bundled Shop Music ([`js/audio.js`](js/audio.js), [`vendor/audio/`](vendor/audio/))**: Synthesizes mechanical key clacks, paper-feed carriage returns, typewriter & counter bell dings, gentle "oops" buzzes, and 21 bespoke per-word/letter celebration SFX, paired with three selectable `CC-BY 4.0` instrumental tracks by Kevin MacLeod that loop seamlessly and duck smoothly whenever Hermes speaks (with an automatic procedural fallback over `file://`).
 - **Packaged Local Neural Voice Engine ([`js/piper-tts.js`](js/piper-tts.js) + [`vendor/piper-tts/`](vendor/piper-tts/))**:
-  - Device OS speech engines vary wildly across browsers and computers. To keep Hermes's warm scholar voice 100% identical everywhere, the app packages **Piper TTS** (`en_GB-northern_english_male-medium`, single-speaker 22.05 kHz VITS neural voice), executed client-side via single-threaded **ONNX Runtime Web** WASM (`numThreads = 1`, `proxy = false` for static hosts without COOP/COEP headers) and **Phonemizer.js / eSpeak NG**.
+  - Device OS speech engines vary wildly across browsers and computers. To keep Hermes's warm Northern English shopkeeper voice 100% identical everywhere, the app packages **Piper TTS** (`en_GB-northern_english_male-medium`, single-speaker 22.05 kHz VITS neural voice), executed client-side via single-threaded **ONNX Runtime Web** WASM (`numThreads = 1`, `proxy = false` for static hosts without COOP/COEP headers) and **Phonemizer.js / eSpeak NG**, with Browser Cache API persistence (`hermes-piper-v1`) so repeat visits load offline in milliseconds.
   - Includes **65 pre-rendered 22.05 kHz mono MP3 clips** (`intro.mp3`, `ask-name.mp3`, `type-name.mp3`, `echo-a.mp3`–`echo-z.mp3`, `letter-a.mp3`–`letter-z.mp3`, and `num-0.mp3`–`num-9.mp3`) in [`vendor/piper-tts/clips/`](vendor/piper-tts/clips/) generated from the exact same Piper voice & loudness pipeline for instant playback, plus fast (~100–350 ms) live in-browser synthesis and debounced preloading for dynamic lines containing the child's name.
   - Plays all clips and live lines at uniform 1.0× pitch (adjusting Fast Mode pacing natively via Piper's `length_scale`) and never falls back mid-session to mismatched OS voices.
 
@@ -74,16 +75,18 @@ At startup — right after confirming the player's name — Hermes asks both out
 
 ```text
 .
-├── index.html                  # App shell, SVG library study, Hermes rig, Settings & Name dialog
+├── index.html                  # App shell, SVG antique shop, Hermes rig, Settings & Startup/Champion modal
 ├── css/
-│   └── styles.css              # Layered styling, animations, responsive keybed & study stages
+│   └── styles.css              # Layered styling, animations, responsive keybed & calm/portrait modes
 ├── js/
 │   ├── words.js                # WORD_BANK (letters, 0–9 woodland numbers, 50×3-, 30×4- & 20×5-letter words)
 │   ├── illustrations.js        # 136 inline 1930s cartoon SVG illustrations
-│   ├── piper-tts.js            # Packaged Piper VITS / ONNX Runtime Web / Phonemizer browser engine
-│   ├── audio.js                # Procedural Web Audio SFX, thinking music, speech queue & playback
+│   ├── piper-tts.js            # Packaged Piper VITS / ONNX Runtime Web / Phonemizer + Cache API engine
+│   ├── audio.js                # Procedural Web Audio SFX, bundled music loop, speech queue & ducking
 │   └── app.js                  # Game loop, progressive hints, rubber-hose hands & streak tracking
-├── vendor/piper-tts/           # Packaged Piper Northern English Male ONNX, ORT WASM, Phonemizer & 65 MP3 clips
+├── vendor/
+│   ├── audio/                  # 3 bundled CC-BY 4.0 instrumental shop music MP3s (Kevin MacLeod)
+│   └── piper-tts/              # Packaged Piper Northern English Male ONNX, ORT WASM, Phonemizer & 65 MP3 clips
 ├── THIRD_PARTY_NOTICES.md      # Full upstream credits, modification notes & third-party license texts
 ├── LICENSE                     # GNU General Public License v3.0
 └── .github/workflows/
@@ -134,5 +137,7 @@ To host your own fork, push to `main` — [`.github/workflows/deploy.yml`](.gith
   - **[Piper TTS](https://github.com/rhasspy/piper)** & **[`rhasspy/piper-voices`](https://huggingface.co/rhasspy/piper-voices)** (`en_GB-northern_english_male-medium`, MIT License; dataset: [OpenSLR 83](http://www.openslr.org/83/), CC-BY-SA 4.0 International)
   - **[ONNX Runtime Web](https://github.com/microsoft/onnxruntime)** (MIT License — Copyright © Microsoft Corporation)
   - **[Phonemizer.js](https://github.com/xenova/phonemizer.js)** (Apache License 2.0 — Xenova) & **[eSpeak NG](https://github.com/espeak-ng/espeak-ng)** (GNU GPLv3)
+
+- **Background Music Credits**: Three `CC-BY 4.0` tracks by **Kevin MacLeod** ([incompetech.com](https://incompetech.com/)): *"Hidden Agenda"*, *"George Street Shuffle"*, and *"Fairytale Waltz"* (silence-trimmed and loudness-normalized).
 
 Full component inventories, modification notes, and verbatim third-party license texts are documented in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) and [`vendor/piper-tts/LICENSE.md`](vendor/piper-tts/LICENSE.md).

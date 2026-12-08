@@ -29,6 +29,7 @@
   const MAX_PEAK = 0.88;
   const MAX_GAIN = 4.0;
   const MAX_PCM_CACHE_ENTRIES = 96;
+  const CACHE_NAME = 'hermes-piper-v1';
 
   function normalizeClipKey(text) {
     return String(text || '')
@@ -41,7 +42,7 @@
   const STATIC_CLIPS = new Map([
     [
       normalizeClipKey(
-        'Well hello there, young scholar! I am Hermes the wise old typewriter. Pray tell, what is your name?'
+        'Well hello there! Welcome to my little antique shop! I am Hermes, the curious old typewriter on the counter. What is your name?'
       ),
       'clips/intro.mp3'
     ],
@@ -278,15 +279,42 @@
     throw lastError;
   }
 
+  async function fetchCachedAsset(url) {
+    if (typeof window !== 'undefined' && 'caches' in window && window.caches) {
+      try {
+        const cache = await window.caches.open(CACHE_NAME);
+        const hit = await cache.match(url);
+        if (hit && hit.ok) {
+          return hit;
+        }
+        const fresh = await fetchWithRetry(url, 2);
+        cache.put(url, fresh.clone()).catch(() => {});
+        return fresh;
+      } catch (_) {
+        // Fallback smoothly in restricted / private contexts without Cache Storage
+      }
+    }
+    return fetchWithRetry(url, 2);
+  }
+
   class HermesPiperTTS {
     constructor() {
       this.sampleRate = DEFAULT_SAMPLE_RATE;
       this.assetBase = ASSET_BASE;
       this.voiceId = 'en_GB-northern_english_male-medium';
+      this.status = 'idle';
       this._statePromise = null;
       this._inferQueue = Promise.resolve();
       this._pcmCache = new Map();
       this._inFlight = new Map();
+    }
+
+    _setStatus(status) {
+      if (this.status === status) return;
+      this.status = status;
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('hermes-tts-status', { detail: { status } }));
+      }
     }
 
     isSupported() {
@@ -335,42 +363,49 @@
     }
 
     async _loadEngine() {
-      const [ort, phonemizerMod, configRes, modelRes] = await Promise.all([
-        import(`${this.assetBase}ort.wasm.bundle.min.mjs`),
-        import(`${this.assetBase}phonemizer.mjs`),
-        fetchWithRetry(`${this.assetBase}${CONFIG_FILE}`, 2),
-        fetchWithRetry(`${this.assetBase}${MODEL_FILE}`, 2)
-      ]);
+      this._setStatus('loading');
+      try {
+        const [ort, phonemizerMod, configRes, modelRes] = await Promise.all([
+          import(`${this.assetBase}ort.wasm.bundle.min.mjs`),
+          import(`${this.assetBase}phonemizer.mjs`),
+          fetchCachedAsset(`${this.assetBase}${CONFIG_FILE}`),
+          fetchCachedAsset(`${this.assetBase}${MODEL_FILE}`)
+        ]);
 
-      const [config, modelBuf] = await Promise.all([
-        configRes.json(),
-        modelRes.arrayBuffer()
-      ]);
+        const [config, modelBuf] = await Promise.all([
+          configRes.json(),
+          modelRes.arrayBuffer()
+        ]);
 
-      // Static hosting (GitHub Pages) has no COOP/COEP headers, so force single-threaded WASM
-      ort.env.wasm.numThreads = 1;
-      ort.env.wasm.proxy = false;
-      ort.env.wasm.wasmPaths = this.assetBase;
+        // Static hosting (GitHub Pages) has no COOP/COEP headers, so force single-threaded WASM
+        ort.env.wasm.numThreads = 1;
+        ort.env.wasm.proxy = false;
+        ort.env.wasm.wasmPaths = this.assetBase;
 
-      const modelBytes = new Uint8Array(modelBuf);
-      const session = await ort.InferenceSession.create(modelBytes, {
-        executionProviders: ['wasm']
-      });
+        const modelBytes = new Uint8Array(modelBuf);
+        const session = await ort.InferenceSession.create(modelBytes, {
+          executionProviders: ['wasm']
+        });
 
-      const sampleRate = config?.audio?.sample_rate || DEFAULT_SAMPLE_RATE;
-      this.sampleRate = sampleRate;
+        const sampleRate = config?.audio?.sample_rate || DEFAULT_SAMPLE_RATE;
+        this.sampleRate = sampleRate;
+        this._setStatus('ready');
 
-      return {
-        ort,
-        phonemize: phonemizerMod.phonemize,
-        session,
-        sampleRate,
-        espeakVoice: config?.espeak?.voice || DEFAULT_ESPEAK_VOICE,
-        idMap: config?.phoneme_id_map || {},
-        noiseScale: config?.inference?.noise_scale ?? DEFAULT_NOISE_SCALE,
-        lengthScale: config?.inference?.length_scale ?? 1.0,
-        noiseW: config?.inference?.noise_w ?? DEFAULT_NOISE_W
-      };
+        return {
+          ort,
+          phonemize: phonemizerMod.phonemize,
+          session,
+          sampleRate,
+          espeakVoice: config?.espeak?.voice || DEFAULT_ESPEAK_VOICE,
+          idMap: config?.phoneme_id_map || {},
+          noiseScale: config?.inference?.noise_scale ?? DEFAULT_NOISE_SCALE,
+          lengthScale: config?.inference?.length_scale ?? 1.0,
+          noiseW: config?.inference?.noise_w ?? DEFAULT_NOISE_W
+        };
+      } catch (err) {
+        this._setStatus('error');
+        throw err;
+      }
     }
 
     _cacheSet(key, samples) {

@@ -2,6 +2,20 @@
  * Web Audio API Vintage Typewriter & Cartoon Sound Synthesizer + Friendly Speech
  */
 (function () {
+  const AUDIO_ASSET_BASE = new URL(
+    'vendor/audio/',
+    (typeof document !== 'undefined' && document.baseURI) ||
+      (typeof window !== 'undefined' && window.location && window.location.href) ||
+      'http://localhost/'
+  ).href;
+
+  const MUSIC_TRACKS = {
+    'hidden-agenda': 'hidden-agenda.mp3',
+    'george-street-shuffle': 'george-street-shuffle.mp3',
+    'fairytale-waltz': 'fairytale-waltz.mp3'
+  };
+  const DEFAULT_MUSIC_TRACK = 'hidden-agenda';
+
   const NOTE_HZ = {
     C3: 130.81,
     D3: 146.83,
@@ -87,10 +101,19 @@
 
       this.musicBus = null;
       this.musicFilter = null;
+      this.musicTrack = DEFAULT_MUSIC_TRACK;
       this._musicTimer = null;
       this._speechDuckTimer = null;
       this._nextMusicNoteTime = 0;
       this._musicStep = 0;
+      this._musicRawCache = new Map();
+      this._musicBufferCache = new Map();
+      this._musicSource = null;
+      this._musicTrackSeq = 0;
+      this._musicOffsetByTrack = new Map();
+      this._musicStartedAt = 0;
+      this._musicBufferDuration = 0;
+      this._useProceduralFallback = false;
 
       this._speechSeq = 0;
       this._speechChain = Promise.resolve();
@@ -108,20 +131,24 @@
     }
 
     _preloadStartupClips() {
-      if (!this._canUsePackagedVoice()) return;
-      const startupLines = [
-        'Well hello there, young scholar! I am Hermes the wise old typewriter. Pray tell, what is your name?',
-        'What is your name?',
-        'Please type your name.',
-        'd is for Dog!'
-      ];
-      for (const line of startupLines) {
-        const clipUrl = window.hermesPiperTTS.getClipUrl(line);
-        if (clipUrl) {
-          this._fetchClipBytes(clipUrl).catch(() => {});
+      if (this._canUsePackagedVoice()) {
+        const startupLines = [
+          'Well hello there! Welcome to my little antique shop! I am Hermes, the curious old typewriter on the counter. What is your name?',
+          'What is your name?',
+          'Please type your name.',
+          'd is for Dog!'
+        ];
+        for (const line of startupLines) {
+          const clipUrl = window.hermesPiperTTS.getClipUrl(line);
+          if (clipUrl) {
+            this._fetchClipBytes(clipUrl).catch(() => {});
+          }
         }
+        window.hermesPiperTTS.warmup?.();
       }
-      window.hermesPiperTTS.warmup?.();
+      if (this._canLoadMusicTracks()) {
+        this._fetchMusicBytes(this.musicTrack).catch(() => {});
+      }
     }
 
     _canUsePackagedVoice() {
@@ -214,6 +241,20 @@
 
     setMusicEnabled(enabled) {
       this.musicEnabled = Boolean(enabled);
+      this._syncMusicPlayback();
+    }
+
+    setMusicTrack(trackId) {
+      const nextTrack = Object.prototype.hasOwnProperty.call(MUSIC_TRACKS, trackId)
+        ? trackId
+        : DEFAULT_MUSIC_TRACK;
+      if (this.musicTrack === nextTrack) return;
+      this._stopMusicScheduler();
+      this.musicTrack = nextTrack;
+      this._useProceduralFallback = false;
+      if (this._canLoadMusicTracks() && this.soundEnabled && this.musicEnabled) {
+        this._fetchMusicBytes(nextTrack).catch(() => {});
+      }
       this._syncMusicPlayback();
     }
 
@@ -781,6 +822,94 @@
           tone(440, 440, start + 0.22, 0.26, 'triangle', 0.14);
           tone(587.3, 587.3, start + 0.22, 0.26, 'sine', 0.14);
           break;
+        case 'giggle': // Playful 4-chirp bouncing cartoon giggle
+          [
+            [540, 700, 0],
+            [620, 820, 0.075],
+            [700, 960, 0.15],
+            [640, 860, 0.225]
+          ].forEach(([f1, f2, dt]) => {
+            tone(f1, f2, start + dt, 0.065, 'sine', 0.15);
+            tone(f1 * 1.25, f2 * 1.2, start + dt + 0.008, 0.05, 'triangle', 0.07);
+          });
+          break;
+        case 'trumpet': { // Cheerful cartoon elephant trumpet
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1650, start);
+          filter.Q.setValueAtTime(2.2, start);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.14, start + 0.03);
+          gain.gain.setValueAtTime(0.13, start + 0.28);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.39);
+
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(290, start);
+          osc1.frequency.linearRampToValueAtTime(620, start + 0.1);
+          osc1.frequency.linearRampToValueAtTime(510, start + 0.2);
+          osc1.frequency.linearRampToValueAtTime(790, start + 0.36);
+
+          osc2.frequency.setValueAtTime(293, start);
+          osc2.frequency.linearRampToValueAtTime(625, start + 0.1);
+          osc2.frequency.linearRampToValueAtTime(514, start + 0.2);
+          osc2.frequency.linearRampToValueAtTime(796, start + 0.36);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc1.start(start);
+          osc2.start(start);
+          osc1.stop(start + 0.4);
+          osc2.stop(start + 0.4);
+          break;
+        }
+        case 'roar': { // Warm friendly cartoon roar / rumble (gentle, not scary)
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(480, start);
+          filter.Q.setValueAtTime(1.4, start);
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.16, start + 0.045);
+          gain.gain.setValueAtTime(0.14, start + 0.24);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.39);
+
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          osc1.type = 'sawtooth';
+          osc2.type = 'triangle';
+          osc1.frequency.setValueAtTime(150, start);
+          osc1.frequency.exponentialRampToValueAtTime(86, start + 0.38);
+          osc2.frequency.setValueAtTime(110, start);
+          osc2.frequency.exponentialRampToValueAtTime(66, start + 0.38);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc1.start(start);
+          osc2.start(start);
+          osc1.stop(start + 0.4);
+          osc2.stop(start + 0.4);
+          break;
+        }
+        case 'monkey': // Playful "ooh-ooh-aah-aah!"
+          [
+            [420, 690, 0],
+            [460, 740, 0.085],
+            [590, 950, 0.17],
+            [530, 840, 0.255]
+          ].forEach(([f1, f2, dt]) => {
+            tone(f1, f2, start + dt, 0.08, 'triangle', 0.16);
+          });
+          break;
         case 'xylophone':
         case 'sparkle':
         default:
@@ -856,7 +985,102 @@
       }
     }
 
-    /** Create dedicated warm low-passed master bus for background thinking music */
+    /** Antique brass counter service bell ("Ting!") */
+    playShopBell() {
+      if (!this.soundEnabled) return;
+      this.unlock();
+      if (!this.ctx) return;
+
+      const t = this.ctx.currentTime;
+
+      // Crisp metallic plunger strike transient
+      const striker = this.ctx.createOscillator();
+      const strikerGain = this.ctx.createGain();
+      striker.type = 'triangle';
+      striker.frequency.setValueAtTime(2400, t);
+      striker.frequency.exponentialRampToValueAtTime(920, t + 0.025);
+      strikerGain.gain.setValueAtTime(0.14, t);
+      strikerGain.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+      striker.connect(strikerGain);
+      strikerGain.connect(this.ctx.destination);
+      striker.start(t);
+      striker.stop(t + 0.035);
+
+      const partials = [
+        { freq: 1568, amp: 0.24, decay: 1.15 },
+        { freq: 3136, amp: 0.12, decay: 0.78 },
+        { freq: 4725, amp: 0.07, decay: 0.48 },
+        { freq: 6210, amp: 0.035, decay: 0.28 }
+      ];
+      partials.forEach(({ freq, amp, decay }) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(amp, t);
+        gain.gain.exponentialRampToValueAtTime(0.0008, t + decay);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + decay + 0.02);
+      });
+    }
+
+    /** Triumphant Alphabet Champion fanfare on completing A -> Z */
+    playAlphabetFanfare() {
+      if (!this.soundEnabled) return;
+      this.unlock();
+      if (!this.ctx) return;
+
+      const t = this.ctx.currentTime;
+      const melody = [
+        { freq: NOTE_HZ.C5, dt: 0, dur: 0.14 },
+        { freq: NOTE_HZ.E5, dt: 0.11, dur: 0.14 },
+        { freq: NOTE_HZ.G5, dt: 0.22, dur: 0.14 },
+        { freq: NOTE_HZ.C6, dt: 0.34, dur: 0.18 },
+        { freq: NOTE_HZ.G5, dt: 0.5, dur: 0.14 },
+        { freq: NOTE_HZ.C6, dt: 0.64, dur: 0.45 }
+      ];
+
+      melody.forEach(({ freq, dt, dur }) => {
+        const st = t + dt;
+        const osc = this.ctx.createOscillator();
+        const chime = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        chime.type = 'sine';
+        osc.frequency.setValueAtTime(freq, st);
+        chime.frequency.setValueAtTime(freq * 2, st);
+        gain.gain.setValueAtTime(0.001, st);
+        gain.gain.linearRampToValueAtTime(0.2, st + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, st + dur);
+        osc.connect(gain);
+        chime.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(st);
+        chime.start(st);
+        osc.stop(st + dur + 0.02);
+        chime.stop(st + dur + 0.02);
+      });
+
+      // Warm final major chord ringing 0.85s
+      const chordStart = t + 0.64;
+      [NOTE_HZ.C5, NOTE_HZ.E5, NOTE_HZ.G5, NOTE_HZ.C6].forEach((freq) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, chordStart);
+        gain.gain.setValueAtTime(0.001, chordStart);
+        gain.gain.linearRampToValueAtTime(0.11, chordStart + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, chordStart + 0.85);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(chordStart);
+        osc.stop(chordStart + 0.88);
+      });
+    }
+
+    /** Create dedicated master bus for background thinking music (lowpass filter reserved for synth fallback) */
     _ensureMusicBus() {
       if (!this.ctx || this.musicBus) return;
       this.musicBus = this.ctx.createGain();
@@ -877,9 +1101,9 @@
 
     _targetMusicGain() {
       if (!this.soundEnabled || !this.musicEnabled) return 0.0001;
-      if (this.isCelebrating) return 0.055;
-      if (this.isSpeechDucking) return 0.11;
-      return 0.27;
+      if (this.isCelebrating) return 0.045;
+      if (this.isSpeechDucking) return 0.075;
+      return 0.22;
     }
 
     _updateMusicBusGain() {
@@ -902,7 +1126,93 @@
       }
     }
 
+    _canLoadMusicTracks() {
+      const isFileProtocol =
+        typeof window !== 'undefined' &&
+        window.location &&
+        window.location.protocol === 'file:';
+      return !isFileProtocol && typeof fetch === 'function';
+    }
+
+    async _fetchMusicBytes(trackId) {
+      const file = MUSIC_TRACKS[trackId] || MUSIC_TRACKS[DEFAULT_MUSIC_TRACK];
+      const url = `${AUDIO_ASSET_BASE}${file}`;
+      let pending = this._musicRawCache.get(url);
+      if (!pending) {
+        pending = fetch(url).then((res) => {
+          if (!res.ok) throw new Error(`Music fetch failed: ${res.status}`);
+          return res.arrayBuffer();
+        });
+        this._musicRawCache.set(url, pending);
+      }
+      try {
+        return await pending;
+      } catch (err) {
+        this._musicRawCache.delete(url);
+        throw err;
+      }
+    }
+
+    async _loadMusicBuffer(trackId) {
+      const cached = this._musicBufferCache.get(trackId);
+      if (cached) return cached;
+      const raw = await this._fetchMusicBytes(trackId);
+      const decoded = await this.ctx.decodeAudioData(raw.slice(0));
+      this._musicBufferCache.set(trackId, decoded);
+      return decoded;
+    }
+
     _startMusicScheduler() {
+      if (!this.ctx || !this.soundEnabled || !this.musicEnabled) return;
+      if (typeof document !== 'undefined' && document.hidden) return;
+      this._ensureMusicBus();
+      this._updateMusicBusGain();
+
+      if (!this._canLoadMusicTracks() || this._useProceduralFallback) {
+        this._startProceduralMusicScheduler();
+        return;
+      }
+      if (this._musicSource) return;
+
+      const trackId = this.musicTrack;
+      const seq = ++this._musicTrackSeq;
+
+      this._loadMusicBuffer(trackId)
+        .then((buffer) => {
+          if (
+            seq !== this._musicTrackSeq ||
+            !this.ctx ||
+            !this.soundEnabled ||
+            !this.musicEnabled ||
+            (typeof document !== 'undefined' && document.hidden)
+          ) {
+            return;
+          }
+          if (this._musicSource) return;
+
+          const duration = buffer.duration || 0;
+          const savedOffset = this._musicOffsetByTrack.get(trackId) || 0;
+          const offset = duration > 0 ? savedOffset % duration : 0;
+
+          const source = this.ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+          source.connect(this.musicBus);
+          source.start(0, offset);
+
+          this._musicSource = source;
+          this._musicStartedAt = this.ctx.currentTime - offset;
+          this._musicBufferDuration = duration;
+        })
+        .catch((err) => {
+          if (seq !== this._musicTrackSeq) return;
+          console.warn('[HermesAudio] Music load fallback to synth:', err?.message || err);
+          this._useProceduralFallback = true;
+          this._startProceduralMusicScheduler();
+        });
+    }
+
+    _startProceduralMusicScheduler() {
       if (!this.ctx || this._musicTimer) return;
       this._ensureMusicBus();
       this._updateMusicBusGain();
@@ -935,6 +1245,28 @@
     }
 
     _stopMusicScheduler() {
+      this._musicTrackSeq += 1;
+      if (this._musicSource) {
+        const src = this._musicSource;
+        this._musicSource = null;
+        if (this.ctx && this._musicBufferDuration > 0) {
+          const elapsed = Math.max(0, this.ctx.currentTime - this._musicStartedAt);
+          this._musicOffsetByTrack.set(
+            this.musicTrack,
+            elapsed % this._musicBufferDuration
+          );
+        }
+        try {
+          src.stop();
+        } catch (_) {
+          // Source may already be stopped
+        }
+        try {
+          src.disconnect();
+        } catch (_) {
+          // Ignore disconnect errors
+        }
+      }
       if (this._musicTimer) {
         clearTimeout(this._musicTimer);
         this._musicTimer = null;

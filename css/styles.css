@@ -86,7 +86,7 @@
 }
 
 @layer layout {
-  /* LAYER 0: Cozy Scholar's Library Study Backdrop (gradually blooms from ink-wash B&W to twilight colour & warm candlelight) */
+  /* LAYER 0: Cozy Northern English Antique & Curiosity Shop Backdrop (blooms from B&W ink-wash to warm sunlit colour) */
   .bg-bw {
     position: fixed;
     inset: 0;
@@ -95,17 +95,17 @@
     --bg-center-color: color-mix(
       in oklab,
       var(--bw-bg-center),
-      #2b335c var(--bg-color-pct, 0%)
+      #423f32 var(--bg-color-pct, 0%)
     );
     --bg-mid-color: color-mix(
       in oklab,
       #272830,
-      #1c2244 var(--bg-color-pct, 0%)
+      #2d2a20 var(--bg-color-pct, 0%)
     );
     --bg-edge-color: color-mix(
       in oklab,
       var(--bw-bg-edge),
-      #12152b var(--bg-color-pct, 0%)
+      #1a1714 var(--bg-color-pct, 0%)
     );
     background: radial-gradient(
       circle at 50% 42% var(--in-oklab),
@@ -166,7 +166,16 @@
     pointer-events: none;
   }
 
-  .candle-flame,
+  .tea-steam path {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: tea-steam-rise 3.4s ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
   .study-motes circle {
     transform-box: fill-box;
     transform-origin: center bottom;
@@ -183,10 +192,6 @@
       animation: bg-joy-pulse 2.4s ease-in-out infinite alternate;
     }
 
-    & .candle-flame {
-      animation: candle-flicker 1.45s ease-in-out infinite alternate;
-    }
-
     & .mote-a {
       animation: mote-float 3.8s ease-in-out infinite alternate;
     }
@@ -201,7 +206,6 @@
 
     @media (prefers-reduced-motion: reduce) {
       & .study-candle-aura,
-      & .candle-flame,
       & .mote-a,
       & .mote-b,
       & .mote-c {
@@ -313,6 +317,19 @@
     align-items: center;
     justify-content: flex-end;
     transform-origin: 50% 96%;
+  }
+
+  /* Prevent fixed bottom-right Settings button from overlapping keys on portrait tablets/phones */
+  @media (max-width: 720px), (orientation: portrait) {
+    .game-stage {
+      place-items: center center;
+      padding-block-end: clamp(3.75rem, 8dvh, 4.75rem);
+    }
+
+    .scene-rig {
+      inline-size: min(98dvw, calc(80dvh * 1280 / 860));
+      block-size: min(80dvh, calc(98dvw * 860 / 1280));
+    }
   }
 }
 
@@ -993,6 +1010,96 @@
     background: #f7f7f4;
   }
 
+  .name-prompt-btn-bell {
+    background: #ffd247;
+    padding-inline: 1.55rem;
+    font-size: 1.18rem;
+  }
+
+  /* Subtle Voice Warmup Pill (Bottom-Left) */
+  .voice-warmup-pill {
+    position: fixed;
+    inset-block-end: clamp(0.65rem, 1.5dvh, 1.15rem);
+    inset-inline-start: clamp(0.65rem, 1.8dvw, 1.4rem);
+    z-index: 24;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.78rem;
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    background: #fbf3df;
+    color: var(--ink);
+    box-shadow: 0 3px 0 var(--ink);
+    font-size: 0.84rem;
+    font-weight: 700;
+    pointer-events: none;
+
+    &[hidden] {
+      display: none !important;
+    }
+  }
+
+  .warmup-dot {
+    inline-size: 0.55rem;
+    block-size: 0.55rem;
+    border-radius: 50%;
+    background: #e89b2d;
+    animation: warmup-pulse 1s ease-in-out infinite alternate;
+  }
+
+  /* Welcome Bell, Returning Player Shortcut & Alphabet Champion Modal Steps */
+  .welcome-bell-icon {
+    inline-size: 5.2rem;
+    margin-inline: auto;
+    margin-block-end: 0.65rem;
+  }
+
+  .welcome-bell-copy,
+  .champion-copy {
+    font-size: 1.05rem;
+    line-height: 1.38;
+    color: rgb(24 24 24 / 0.86);
+    margin-block-start: -0.3rem;
+    margin-block-end: 0.4rem;
+  }
+
+  .switch-player-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-block-start: -0.35rem;
+    margin-block-end: 0.9rem;
+    padding: 0.28rem 0.78rem;
+    border: 2px solid var(--ink);
+    border-radius: 999px;
+    background: #fffdf7;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+
+    &:hover {
+      background: #ffeeb8;
+    }
+
+    &[hidden] {
+      display: none;
+    }
+  }
+
+  .champion-trophy-wrap {
+    inline-size: 6.4rem;
+    margin-inline: auto;
+    margin-block-end: 0.45rem;
+  }
+
+  .champion-trophy-svg {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    animation: streak-pop 0.75s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
   /* Startup Activity Picker Step */
   .activity-picker-hint {
     font-size: 0.98rem;
@@ -1163,6 +1270,42 @@
       transform 0.38s cubic-bezier(0.22, 1.3, 0.36, 1);
   }
 
+  .paper-replay-btn {
+    position: absolute;
+    inset-block-start: 4.5%;
+    inset-inline-end: 2.5%;
+    z-index: 6;
+    display: inline-grid;
+    place-items: center;
+    inline-size: clamp(1.6rem, 3.6vmin, 2.2rem);
+    aspect-ratio: 1;
+    padding: 0.24rem;
+    border: 2.5px solid var(--ink);
+    border-radius: 50%;
+    background: color-mix(in oklab, #ecebe3, #ffd247 var(--bg-color-pct, 0%));
+    color: var(--ink);
+    box-shadow: 0 2.5px 0 var(--ink);
+    cursor: pointer;
+    opacity: 0.88;
+    transition: transform 0.14s ease, opacity 0.2s ease, background-color 0.2s ease;
+
+    & svg {
+      inline-size: 74%;
+      block-size: 74%;
+    }
+
+    &:hover {
+      opacity: 1;
+      transform: scale(1.08);
+      background: #ffe066;
+    }
+
+    &:active {
+      transform: translateY(1.5px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+  }
+
   .shared-svg-defs {
     position: absolute;
     inline-size: 0;
@@ -1208,8 +1351,8 @@
     align-items: center;
     justify-content: center;
     gap: 0.4vmin;
-    inline-size: 92%;
-    max-block-size: 62%;
+    inline-size: 84%;
+    max-block-size: 60%;
     margin-block-start: 2%;
     margin-block-end: 1%;
     transition: transform 0.42s cubic-bezier(0.24, 1.48, 0.42, 1);
@@ -1529,6 +1672,38 @@
     transition: filter 0.32s ease;
   }
 
+  .shop-bell-hotspot {
+    position: absolute;
+    inset-inline-start: 93.8%;
+    inset-block-start: 66.8%;
+    inline-size: 6.4%;
+    block-size: 12%;
+    z-index: 6;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+
+    &:focus:not(:focus-visible) {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 3px solid var(--hermes-sun-gold);
+      outline-offset: 3px;
+    }
+  }
+
+  .counter-bell-group {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+
+    &.is-ringing {
+      animation: bell-ring-bounce 0.42s cubic-bezier(0.22, 1.5, 0.38, 1);
+    }
+  }
+
   .hermes-svg {
     position: relative;
     z-index: 2;
@@ -1610,17 +1785,27 @@
     fill: color-mix(in oklab, #4b4c49, var(--hermes-teal-dark) var(--bg-color-pct, 0%));
     transition: fill 0.32s ease;
   }
-  .tw-muzzle-slot {
-    fill: color-mix(in oklab, #323331, #1b4a40 var(--bg-color-pct, 0%));
+  .tw-brass {
+    fill: color-mix(in oklab, #b3b1a8, var(--hermes-brass) var(--bg-color-pct, 0%));
     transition: fill 0.32s ease;
   }
-  .tw-muzzle-pad {
-    fill: color-mix(in oklab, #dadcd6, #d9faee var(--bg-color-pct, 0%));
+  .tw-cap-tweed {
+    fill: color-mix(in oklab, #9a9890, #8b6944 var(--bg-color-pct, 0%));
     transition: fill 0.32s ease;
   }
-  .tw-hair-fill {
-    fill: color-mix(in oklab, #d6d7d2, #eef1f5 var(--bg-color-pct, 0%));
+  .tw-cap-brim {
+    fill: color-mix(in oklab, #6b6a64, #5e4328 var(--bg-color-pct, 0%));
     transition: fill 0.32s ease;
+  }
+  .tw-bowtie-fabric {
+    fill: color-mix(in oklab, #6d6d68, #b83242 var(--bg-color-pct, 0%));
+    transition: fill 0.32s ease;
+  }
+  .tw-bowtie,
+  .tw-flatcap {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.22s ease;
   }
   .tw-brows {
     transform-box: fill-box;
@@ -2175,12 +2360,6 @@
     & .tw-terrace {
       fill: #2b6e5e;
     }
-    & .tw-muzzle-slot {
-      fill: #1b4a40;
-    }
-    & .tw-muzzle-pad {
-      fill: #d9faee;
-    }
     & .tw-ribbon-dot-a {
       fill: #e64b4b;
     }
@@ -2193,11 +2372,27 @@
     & .tw-base-pad {
       fill: var(--hermes-teal-dark);
     }
-    & .tw-hair-fill {
-      fill: #f2f5f9;
+    & .tw-brass {
+      fill: #e2b455;
+    }
+    & .tw-cap-tweed {
+      fill: #987148;
+    }
+    & .tw-cap-brim {
+      fill: #66482b;
+    }
+    & .tw-bowtie-fabric {
+      fill: #c93748;
+    }
+    & .tw-bowtie {
+      transform: scale(1.07);
     }
     & .tw-brows {
-      transform: translateY(-2px);
+      transform: translateY(-3px);
+    }
+    & .paper-replay-btn {
+      opacity: 0;
+      pointer-events: none;
     }
     & .tw-cheek {
       fill: #ff818e;
@@ -2296,7 +2491,8 @@
       animation: hermes-face-dance var(--dance-period) ease-in-out infinite;
     }
 
-    & .tw-mustache,
+    & .tw-bowtie,
+    & .tw-flatcap,
     & .tw-brows {
       transform-box: fill-box;
       transform-origin: center;
@@ -2315,12 +2511,35 @@
 
     @media (prefers-reduced-motion: reduce) {
       & .hermes-face,
-      & .tw-mustache,
+      & .tw-bowtie,
+      & .tw-flatcap,
       & .tw-brows,
       & .glove-left:not(.is-animating),
       & .glove-right:not(.is-animating) {
         animation: none;
       }
+    }
+  }
+
+  /* Calm Mode (Sensory-Friendly Toggle) */
+  body.is-calm-mode {
+    & .bg-color-burst {
+      opacity: 0.52;
+    }
+    & .sunburst-rays,
+    & .tea-steam path,
+    & .study-candle-aura,
+    & .mote-a,
+    & .mote-b,
+    & .mote-c,
+    & .hermes-face,
+    & .tw-bowtie,
+    & .tw-flatcap,
+    & .tw-brows,
+    & .arms-celebrating,
+    & .scene-rig,
+    & .prompt-heading {
+      animation: none !important;
     }
   }
 
@@ -2550,18 +2769,44 @@
   }
 }
 
-@keyframes candle-flicker {
+@keyframes tea-steam-rise {
   0% {
-    transform: scaleY(0.92) scaleX(1.03) rotate(-2deg);
-    opacity: 0.92;
+    transform: translateY(0px) scaleX(0.95);
+    opacity: 0.35;
   }
   50% {
-    transform: scaleY(1.08) scaleX(0.96) rotate(2deg);
-    opacity: 1;
+    transform: translateY(-6px) scaleX(1.06);
+    opacity: 0.72;
   }
   100% {
-    transform: scaleY(0.98) scaleX(1.02) rotate(-1deg);
-    opacity: 0.95;
+    transform: translateY(-2px) scaleX(0.98);
+    opacity: 0.45;
+  }
+}
+
+@keyframes bell-ring-bounce {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.12, 0.9) rotate(-4deg);
+  }
+  65% {
+    transform: scale(0.96, 1.06) rotate(4deg);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes warmup-pulse {
+  from {
+    transform: scale(0.8);
+    opacity: 0.6;
+  }
+  to {
+    transform: scale(1.25);
+    opacity: 1;
   }
 }
 

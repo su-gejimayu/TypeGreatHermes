@@ -46,6 +46,15 @@ To deliver a consistent, offline-capable character voice across desktop and mobi
 - **Packaged Component:**
   - WebAssembly/Emscripten build bundled inside `vendor/piper-tts/phonemizer.mjs`, distributed in compliance with GPL-3.0 with upstream source available at https://github.com/espeak-ng/espeak-ng and https://github.com/xenova/phonemizer.js.
 
+### 5. Background Music — Kevin MacLeod / Incompetech (`CC-BY-4.0`)
+- **Artist & Source:** Kevin MacLeod — https://incompetech.com/
+- **License:** Creative Commons: By Attribution 4.0 License (`CC-BY-4.0`, https://creativecommons.org/licenses/by/4.0/)
+- **Tracks Packaged & Modifications:**
+  - `vendor/audio/hidden-agenda.mp3` — *"Hidden Agenda"* (`ISRC: USUAN1200102`, Kevin MacLeod / incompetech.com). Default antique-shop thinking music.
+  - `vendor/audio/george-street-shuffle.mp3` — *"George Street Shuffle"* (`ISRC: USUAN1300035`, Kevin MacLeod / incompetech.com).
+  - `vendor/audio/fairytale-waltz.mp3` — *"Fairytale Waltz"* (`ISRC: USUAN1100232`, Kevin MacLeod / incompetech.com).
+  - **Modification Notice:** Each MP3 was silence-trimmed at leading/trailing edges, integrated-loudness normalized (`-18 LUFS` via FFmpeg `loudnorm`), and re-encoded as 24 kHz mono 64 kbps MP3 to keep repository size small while balancing cleanly underneath voice playback.
+
 ---
 
 ## Full License Texts

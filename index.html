@@ -13,178 +13,255 @@
   <!-- Centralized polite live region for assistive technology -->
   <div id="sr-announcer" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
 
-  <!-- LAYER 0: Cozy Scholar's Library Study Backdrop (blooms from B&W ink-wash to full colour!) -->
+  <!-- LAYER 0: Cozy Northern English Antique & Curiosity Shop Backdrop (blooms from vintage B&W to warm colour!) -->
   <div class="bg-bw" aria-hidden="true">
     <div class="study-room-layer">
       <svg class="study-backdrop-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
         <defs>
-          <linearGradient id="study-wall-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-            <stop offset="0%" stop-color="#222742"/>
-            <stop offset="55%" stop-color="#191d32"/>
-            <stop offset="100%" stop-color="#101322"/>
+          <linearGradient id="shop-wall-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#38392e"/>
+            <stop offset="56%" stop-color="#2a2922"/>
+            <stop offset="100%" stop-color="#1b1916"/>
           </linearGradient>
-          <radialGradient id="candle-halo" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stop-color="#ffe78c" stop-opacity="0.88"/>
-            <stop offset="40%" stop-color="#ffaa3b" stop-opacity="0.34"/>
-            <stop offset="100%" stop-color="#ffaa3b" stop-opacity="0"/>
+          <pattern id="shop-wallpaper-stripes" width="44" height="44" patternUnits="userSpaceOnUse">
+            <rect width="22" height="44" fill="#ffffff" fill-opacity="0.035"/>
+          </pattern>
+          <linearGradient id="shop-window-sky" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#7c7258"/>
+            <stop offset="52%" stop-color="#5d5440"/>
+            <stop offset="100%" stop-color="#332c24"/>
+          </linearGradient>
+          <radialGradient id="shop-sun-halo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#ffe794" stop-opacity="0.82"/>
+            <stop offset="44%" stop-color="#e8aa44" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#e8aa44" stop-opacity="0"/>
           </radialGradient>
         </defs>
 
-        <!-- Deep Twilight Study Wall -->
-        <rect width="1600" height="900" fill="url(#study-wall-grad)"/>
+        <!-- Heritage Striped Shop Wall & Lower Oak Wainscoting -->
+        <rect width="1600" height="900" fill="url(#shop-wall-grad)"/>
+        <rect width="1600" height="900" fill="url(#shop-wallpaper-stripes)"/>
+        <rect x="0" y="695" width="1600" height="205" fill="#2c1d13"/>
+        <path d="M0,695 H1600" stroke="#14110f" stroke-width="6"/>
+        <path d="M0,710 H1600" stroke="#5c3a24" stroke-width="4" opacity="0.7"/>
 
-        <!-- Recessed Center Library Bookcase Behind Paper -->
-        <g opacity="0.72" stroke="#121420" stroke-width="3.5" stroke-linejoin="round">
-          <rect x="430" y="25" width="740" height="720" rx="10" fill="#231b2c"/>
-          <rect x="455" y="55" width="690" height="665" fill="#181322"/>
-          <!-- Back Shelf Planks -->
-          <rect x="448" y="210" width="704" height="22" fill="#462d22"/>
-          <rect x="448" y="385" width="704" height="22" fill="#462d22"/>
-          <rect x="448" y="555" width="704" height="22" fill="#462d22"/>
-          <!-- Softened Background Book Spines (Low Contrast so Paper Pops) -->
-          <g fill="#343854">
-            <rect x="470" y="96" width="32" height="114" rx="4" fill="#4a3846"/>
-            <rect x="504" y="108" width="26" height="102" rx="4" fill="#2e4548"/>
-            <rect x="532" y="88" width="36" height="122" rx="4" fill="#4a4033"/>
-            <rect x="570" y="102" width="28" height="108" rx="4" fill="#3a3354"/>
-            <rect x="600" y="95" width="34" height="115" rx="4" fill="#4f3538"/>
-            <rect x="965" y="98" width="32" height="112" rx="4" fill="#32464b"/>
-            <rect x="999" y="88" width="36" height="122" rx="4" fill="#4a3c32"/>
-            <rect x="1037" y="106" width="28" height="104" rx="4" fill="#4b3349"/>
-            <rect x="1067" y="94" width="34" height="116" rx="4" fill="#354059"/>
-            <rect x="1103" y="104" width="30" height="106" rx="4" fill="#4e3d31"/>
-            <!-- Middle Back Books -->
-            <rect x="468" y="268" width="34" height="117" rx="4" fill="#3c3147"/>
-            <rect x="504" y="280" width="28" height="105" rx="4" fill="#4a3a30"/>
-            <rect x="534" y="260" width="36" height="125" rx="4" fill="#2d4243"/>
-            <rect x="1035" y="272" width="32" height="113" rx="4" fill="#48363a"/>
-            <rect x="1069" y="260" width="36" height="125" rx="4" fill="#33434e"/>
-            <rect x="1107" y="278" width="28" height="107" rx="4" fill="#4d3d30"/>
+        <!-- Warm Sunlight & Pendant Lamp Glow -->
+        <circle cx="800" cy="190" r="370" fill="url(#shop-sun-halo)" opacity="0.48"/>
+        <circle cx="215" cy="160" r="190" fill="url(#shop-sun-halo)" opacity="0.32"/>
+        <circle cx="1390" cy="175" r="190" fill="url(#shop-sun-halo)" opacity="0.32"/>
+
+        <!-- Recessed Center Mullioned Bow Shopfront Window Behind Paper (Soft Contrast so Paper Pops) -->
+        <g opacity="0.68" stroke="#161412" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="420" y="20" width="760" height="560" rx="14" fill="#3a281c"/>
+          <rect x="444" y="44" width="712" height="512" rx="8" fill="url(#shop-window-sky)"/>
+          <!-- Gentle exterior cobble lane & Georgian rooftops hint -->
+          <path d="M444,395 H1156" stroke="#24201c" stroke-width="3" opacity="0.55"/>
+          <rect x="472" y="295" width="110" height="100" fill="#463830" opacity="0.5"/>
+          <polygon points="464,295 527,252 590,295" fill="#382c26" opacity="0.55"/>
+          <rect x="1028" y="286" width="112" height="109" fill="#463830" opacity="0.5"/>
+          <polygon points="1020,286 1084,244 1148,286" fill="#382c26" opacity="0.55"/>
+          <!-- Window Panes & Mullion Bars -->
+          <rect x="444" y="44" width="712" height="108" fill="#4f4634" fill-opacity="0.35"/>
+          <line x1="444" y1="152" x2="1156" y2="152" stroke="#322319" stroke-width="10"/>
+          <line x1="636" y1="44" x2="636" y2="556" stroke="#322319" stroke-width="9"/>
+          <line x1="964" y1="44" x2="964" y2="556" stroke="#322319" stroke-width="9"/>
+          <line x1="444" y1="348" x2="1156" y2="348" stroke="#322319" stroke-width="8"/>
+          <!-- Reversed Gilded Shop Window Transom Sign (seen from inside!) -->
+          <g transform="translate(1600, 0) scale(-1, 1)" opacity="0.48">
+            <text
+              x="800"
+              y="112"
+              text-anchor="middle"
+              font-family="Fraunces, Georgia, serif"
+              font-size="40"
+              font-weight="800"
+              letter-spacing="5"
+              fill="#f1ca69"
+              stroke="none"
+            >ANTIQUES &amp; CURIOS</text>
+          </g>
+          <!-- Hanging Brass Shop Door Bell on Upper-Right Iron Bracket -->
+          <g transform="translate(1096, 68)">
+            <path d="M-26,0 C0,-4 16,12 16,32" fill="none" stroke="#181818" stroke-width="6"/>
+            <path d="M-6,16 C6,22 14,32 14,44" fill="none" stroke="#181818" stroke-width="3.5"/>
+            <path d="M2,46 C2,36 26,36 26,46 L31,66 C32,71 0,71 1,66 Z" fill="#dfb153" stroke-width="3.2"/>
+            <circle cx="14" cy="70" r="4.5" fill="#c49134" stroke-width="2.5"/>
+          </g>
+          <!-- Deep Sill ledge -->
+          <rect x="410" y="554" width="780" height="26" rx="5" fill="#523320"/>
+        </g>
+
+        <!-- LEFT ANTIQUE CURIOSITY DISPLAY SHELVES -->
+        <g stroke="#161412" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <rect x="-15" y="-10" width="420" height="860" fill="#462b1b"/>
+          <rect x="16" y="18" width="358" height="790" fill="#281810"/>
+          <!-- Shelf Planks -->
+          <rect x="0" y="192" width="398" height="26" fill="#684129"/>
+          <rect x="0" y="428" width="398" height="28" fill="#684129"/>
+          <rect x="0" y="660" width="398" height="28" fill="#684129"/>
+
+          <!-- Left Top Shelf: Brass Gramophone + Blue Porcelain Teapot & Yorkshire Tea Mug -->
+          <g transform="translate(108, 134)">
+            <!-- Mahogany turntable box -->
+            <rect x="-64" y="22" width="128" height="36" rx="6" fill="#7c4223"/>
+            <rect x="-54" y="30" width="108" height="20" rx="3" fill="#5d3019" stroke-width="2.5"/>
+            <ellipse cx="0" cy="20" rx="46" ry="7" fill="#202226"/>
+            <ellipse cx="0" cy="20" rx="14" ry="2.8" fill="#d9a646" stroke="none"/>
+            <!-- Crank handle -->
+            <path d="M64,40 H78 V52" fill="none" stroke="#d5a64e" stroke-width="4"/>
+            <!-- Brass horn -->
+            <path d="M26,20 C40,0 44,-34 12,-54" fill="none" stroke="#c8973f" stroke-width="8"/>
+            <path d="M-42,-92 C-10,-82 8,-66 16,-48 C-14,-44 -36,-48 -58,-64 C-66,-76 -58,-90 -42,-92 Z" fill="#e5b95b"/>
+            <ellipse cx="-50" cy="-78" rx="12" ry="18" transform="rotate(-28 -50 -78)" fill="#966a24"/>
+          </g>
+          <!-- Blue-and-white Porcelain Teapot & Striped Tea Mug -->
+          <g transform="translate(274, 148)">
+            <ellipse cx="0" cy="18" rx="34" ry="26" fill="#eef4f8"/>
+            <path d="M-28,14 Q0,28 28,14" fill="none" stroke="#366294" stroke-width="5"/>
+            <path d="M-32,12 C-48,4 -52,-8 -44,-14 C-38,-10 -32,-2 -28,6" fill="#eef4f8"/>
+            <path d="M32,4 C48,0 50,24 30,28" fill="none" stroke="#161412" stroke-width="5"/>
+            <ellipse cx="0" cy="-7" rx="18" ry="6" fill="#366294"/>
+            <circle cx="0" cy="-14" r="6" fill="#eef4f8"/>
+          </g>
+          <g transform="translate(344, 152)">
+            <rect x="-18" y="-4" width="36" height="44" rx="5" fill="#f3ebd6"/>
+            <rect x="-18" y="6" width="36" height="9" fill="#c94b3b" stroke="none"/>
+            <rect x="-18" y="21" width="36" height="9" fill="#3b6e8c" stroke="none"/>
+            <rect x="-18" y="-4" width="36" height="44" rx="5" fill="none"/>
+            <path d="M18,6 C30,6 30,30 18,30" fill="none" stroke-width="4.5"/>
+          </g>
+
+          <!-- Left Middle Shelf: Antique Mantel Clock, Cottage Painting & Vintage Hatboxes -->
+          <g transform="translate(96, 356)">
+            <path d="M-54,72 V20 C-54,-28 54,-28 54,20 V72 Z" fill="#794524"/>
+            <rect x="-62" y="62" width="124" height="12" rx="4" fill="#593118"/>
+            <circle cx="0" cy="24" r="30" fill="#f8eed4" stroke-width="3.5"/>
+            <circle cx="0" cy="24" r="24" fill="none" stroke="#d4a449" stroke-width="2.5"/>
+            <path d="M0,24 V8 M0,24 L13,30" fill="none" stroke="#161412" stroke-width="3.5"/>
+            <circle cx="0" cy="24" r="3.5" fill="#161412" stroke="none"/>
+          </g>
+          <!-- Gold-framed Miniature Painting -->
+          <g transform="translate(212, 366) rotate(-7)">
+            <rect x="-36" y="-48" width="72" height="96" rx="5" fill="#d9aa4e"/>
+            <rect x="-25" y="-37" width="50" height="74" fill="#8bb9c4" stroke-width="2.5"/>
+            <path d="M-25,18 Q0,4 25,16 V37 H-25 Z" fill="#578855" stroke="none"/>
+            <rect x="-10" y="-2" width="22" height="22" fill="#e8dcc0" stroke-width="2"/>
+            <polygon points="-13,-2 1,-16 15,-2" fill="#9c4237" stroke-width="2"/>
+          </g>
+          <!-- Stacked Vintage Hatboxes with Ribbons -->
+          <g transform="translate(318, 378)">
+            <rect x="-46" y="8" width="92" height="42" rx="8" fill="#3a6b60"/>
+            <rect x="-50" y="2" width="100" height="14" rx="5" fill="#2f564d"/>
+            <rect x="-4" y="2" width="8" height="48" fill="#dfb153" stroke="none"/>
+            <rect x="-34" y="-32" width="68" height="34" rx="7" fill="#a8414a"/>
+            <rect x="-38" y="-38" width="76" height="12" rx="5" fill="#89313a"/>
+            <path d="M0,-38 C-14,-48 -18,-36 -4,-36 C10,-36 14,-48 0,-38 Z" fill="#f1ca69" stroke-width="2.5"/>
+          </g>
+
+          <!-- Left Lower Shelf: Vintage Enamel Tea Tins, Leather Album & Ceramic Owl -->
+          <g transform="translate(88, 594)">
+            <rect x="-44" y="-12" width="74" height="78" rx="6" fill="#2e5e56"/>
+            <rect x="-46" y="-18" width="78" height="14" rx="4" fill="#dfb153"/>
+            <rect x="-32" y="8" width="50" height="34" rx="4" fill="#f7ebd2" stroke-width="2.5"/>
+            <text x="-7" y="31" font-family="Fraunces, serif" font-size="16" font-weight="800" text-anchor="middle" fill="#181818" stroke="none">TEA</text>
+          </g>
+          <g transform="translate(184, 608)">
+            <rect x="-40" y="0" width="80" height="52" rx="6" fill="#9f4238"/>
+            <rect x="-42" y="-8" width="84" height="13" rx="4" fill="#e5c16a"/>
+            <circle cx="0" cy="28" r="14" fill="#f7ebd2" stroke-width="2.5"/>
+          </g>
+          <!-- Cheeky Brass / Porcelain Owl Curio -->
+          <g transform="translate(300, 616)">
+            <ellipse cx="0" cy="14" rx="26" ry="30" fill="#b47e49"/>
+            <circle cx="-10" cy="2" r="9" fill="#fff8e6" stroke-width="2.5"/>
+            <circle cx="10" cy="2" r="9" fill="#fff8e6" stroke-width="2.5"/>
+            <circle cx="-10" cy="2" r="3.5" fill="#181818" stroke="none"/>
+            <circle cx="10" cy="2" r="3.5" fill="#181818" stroke="none"/>
+            <polygon points="-4,9 4,9 0,16" fill="#e6a635" stroke-width="2"/>
           </g>
         </g>
 
-        <!-- LEFT TALL OAK BOOKCASE & STACKED TOMES -->
-        <g stroke="#14131a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-          <rect x="-15" y="-10" width="420" height="860" fill="#3f271b"/>
-          <rect x="16" y="20" width="358" height="790" fill="#241612"/>
-          <!-- Shelf Boards -->
-          <rect x="0" y="188" width="398" height="26" fill="#5e3a25"/>
-          <rect x="0" y="425" width="398" height="28" fill="#5e3a25"/>
-          <rect x="0" y="660" width="398" height="28" fill="#5e3a25"/>
+        <!-- RIGHT ANTIQUE CURIOSITY DISPLAY SHELVES -->
+        <g stroke="#161412" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+          <!-- Upper Right Shelf & Carved Brackets -->
+          <path d="M1230,224 L1254,284 M1530,224 L1506,284" stroke="#42281a" stroke-width="14"/>
+          <rect x="1192" y="200" width="418" height="28" rx="6" fill="#6c432a"/>
 
-          <!-- Left Top Shelf Books -->
-          <rect x="26" y="42" width="44" height="146" rx="5" fill="#7c2e34"/>
-          <path d="M32,68 H64 M32,162 H64" stroke="#d8a852" stroke-width="3"/>
-          <rect x="73" y="56" width="36" height="132" rx="4" fill="#345c4c"/>
-          <path d="M79,82 H103 M79,165 H103" stroke="#d8a852" stroke-width="3"/>
-          <rect x="112" y="34" width="48" height="154" rx="5" fill="#9a6830"/>
-          <path d="M118,64 H154 M118,160 H154" stroke="#f0d386" stroke-width="3.5"/>
-          <rect x="163" y="64" width="34" height="124" rx="4" fill="#3c4c76"/>
-          <rect x="200" y="48" width="42" height="140" rx="5" fill="#5b345c"/>
-          <path d="M206,74 H236" stroke="#d8a852" stroke-width="3"/>
-          <!-- Leaning Book & Hanging Scroll -->
-          <path d="M250,188 L278,60 L318,69 L290,188 Z" fill="#884134"/>
-          <rect x="330" y="88" width="36" height="100" rx="5" fill="#3b5e54"/>
-
-          <!-- Left Middle Shelf: Leather Tomes + Glowing Wax Candle -->
-          <rect x="26" y="254" width="48" height="171" rx="5" fill="#8d3934"/>
-          <path d="M33,286 H67 M33,395 H67" stroke="#e4b75d" stroke-width="3.5"/>
-          <rect x="78" y="272" width="38" height="153" rx="4" fill="#415278"/>
-          <path d="M84,298 H110" stroke="#e4b75d" stroke-width="3"/>
-          <rect x="120" y="246" width="46" height="179" rx="5" fill="#2f5a47"/>
-          <path d="M126,278 H160 M126,396 H160" stroke="#e4b75d" stroke-width="3.5"/>
-          <!-- Rolled Scroll on Shelf -->
-          <g transform="translate(178, 376)">
-            <rect x="0" y="8" width="84" height="36" rx="14" fill="#e2c994"/>
-            <ellipse cx="8" cy="26" rx="7" ry="18" fill="#c7a568"/>
-            <rect x="36" y="6" width="12" height="40" rx="4" fill="#8e3535"/>
-          </g>
-          <!-- Glowing Candle (Left Shelf) -->
-          <circle cx="316" cy="306" r="108" fill="url(#candle-halo)" stroke="none"/>
-          <g class="study-candle">
-            <ellipse cx="316" cy="420" rx="30" ry="9" fill="#b88d48"/>
-            <path d="M294,418 V344 C294,339 338,339 338,344 V418 Z" fill="#f6ead0"/>
-            <path d="M296,348 Q304,376 312,354 Q322,384 330,352 L336,346" fill="#fff7e2"/>
-            <path d="M316,342 V332" stroke="#181818" stroke-width="3"/>
-            <g class="candle-flame">
-              <path d="M316,286 C328,306 330,324 316,332 C302,324 304,306 316,286 Z" fill="#ffae34"/>
-              <path d="M316,302 C322,312 323,324 316,329 C309,324 310,312 316,302 Z" fill="#fff8be"/>
-            </g>
+          <!-- Ship in a Glass Bottle -->
+          <g transform="translate(1312, 152)">
+            <rect x="-42" y="34" width="84" height="14" rx="4" fill="#5b3720"/>
+            <path d="M-70,0 H42 C56,0 64,8 78,10 V24 C64,26 56,34 42,34 H-70 C-80,34 -84,26 -84,17 C-84,8 -80,0 -70,0 Z" fill="#d9eef0" fill-opacity="0.72"/>
+            <!-- Tiny Wooden Hull & Cream Sails Inside -->
+            <path d="M-46,24 H18 L10,32 H-40 Z" fill="#8b4e2b" stroke-width="2.2"/>
+            <path d="M-24,24 V4 M-4,24 V2" stroke="#5b3720" stroke-width="2.4"/>
+            <polygon points="-24,6 -8,14 -24,20" fill="#fbf3df" stroke-width="2"/>
+            <polygon points="-4,4 14,13 -4,20" fill="#fbf3df" stroke-width="2"/>
+            <rect x="74" y="9" width="12" height="16" rx="2" fill="#b8844c"/>
           </g>
 
-          <!-- Left Lower Shelf: Chunky Stacked Volumes -->
-          <rect x="24" y="608" width="215" height="52" rx="8" fill="#7d3b32"/>
-          <rect x="36" y="616" width="190" height="36" rx="4" fill="#efe2c4"/>
-          <rect x="42" y="558" width="186" height="50" rx="8" fill="#3a5e4e"/>
-          <rect x="54" y="566" width="162" height="34" rx="4" fill="#e9dac0"/>
-          <rect x="58" y="512" width="152" height="46" rx="8" fill="#9a6c30"/>
-          <path d="M74,524 H194" stroke="#f3d284" stroke-width="3.5"/>
-          <rect x="260" y="502" width="44" height="158" rx="5" fill="#493b6b"/>
-          <rect x="308" y="518" width="40" height="142" rx="5" fill="#7a3444"/>
-        </g>
-
-        <!-- RIGHT WOODEN WALL SHELVES, GLOBE, VOLUMES & CANDLES -->
-        <g stroke="#14131a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
-          <!-- Upper Right Shelf & Brackets -->
-          <path d="M1230,224 L1254,284 M1530,224 L1506,284" stroke="#3c2317" stroke-width="14"/>
-          <rect x="1192" y="200" width="418" height="28" rx="6" fill="#684129"/>
-          <!-- Upper Right Scrolls & Antique Books -->
-          <rect x="1220" y="156" width="104" height="44" rx="14" fill="#e2c792"/>
-          <ellipse cx="1228" cy="178" rx="8" ry="22" fill="#c7a568"/>
-          <rect x="1272" y="76" width="48" height="124" rx="10" fill="#dfc48f"/>
-          <!-- Standing Leather Books -->
-          <rect x="1442" y="72" width="40" height="128" rx="5" fill="#365e50"/>
-          <path d="M1448,96 H1476 M1448,176 H1476" stroke="#e4b75d" stroke-width="3"/>
-          <rect x="1485" y="58" width="44" height="142" rx="5" fill="#823438"/>
-          <path d="M1491,86 H1523 M1491,176 H1523" stroke="#e4b75d" stroke-width="3"/>
-          <rect x="1532" y="84" width="38" height="116" rx="4" fill="#9a6b30"/>
-          <!-- Upper Right Candle -->
-          <circle cx="1378" cy="94" r="102" fill="url(#candle-halo)" stroke="none"/>
-          <g class="study-candle">
-            <path d="M1356,200 V132 C1356,127 1400,127 1400,132 V200 Z" fill="#f6ead0"/>
-            <path d="M1378,128 V118" stroke="#181818" stroke-width="3"/>
-            <g class="candle-flame">
-              <path d="M1378,74 C1390,94 1392,112 1378,120 C1364,112 1366,94 1378,74 Z" fill="#ffae34"/>
-              <path d="M1378,90 C1384,100 1385,112 1378,117 C1371,112 1372,100 1378,90 Z" fill="#fff8be"/>
-            </g>
+          <!-- Vintage Earthenware Jug & Framed Silhouette -->
+          <g transform="translate(1490, 146)">
+            <ellipse cx="0" cy="24" rx="34" ry="30" fill="#c67844"/>
+            <rect x="-12" y="-22" width="24" height="24" rx="4" fill="#c67844"/>
+            <ellipse cx="0" cy="-22" rx="15" ry="5" fill="#9e562a"/>
+            <path d="M12,-14 C34,-12 36,16 28,26" fill="none" stroke-width="5"/>
           </g>
 
-          <!-- Middle Right Scholarly Shelf: Brass Globe & Leather Encyclopedia Stack -->
-          <path d="M1230,456 L1254,516 M1530,456 L1506,516" stroke="#3c2317" stroke-width="14"/>
-          <rect x="1192" y="430" width="418" height="28" rx="6" fill="#684129"/>
-          <!-- Antique Wooden Stand & Brass Terrestrial Globe -->
-          <g transform="translate(1318, 352)">
+          <!-- Hanging Brass Pocket Watches under Top Right Shelf -->
+          <g transform="translate(1262, 248)">
+            <line x1="0" y1="-20" x2="0" y2="-8" stroke="#d5a64e" stroke-width="3"/>
+            <circle cx="0" cy="12" r="21" fill="#dfb153"/>
+            <circle cx="0" cy="12" r="15" fill="#fdf6e3" stroke-width="2.5"/>
+            <path d="M0,12 V3 M0,12 L7,16" fill="none" stroke-width="2.5"/>
+          </g>
+          <g transform="translate(1332, 246)">
+            <line x1="0" y1="-18" x2="0" y2="-8" stroke="#d5a64e" stroke-width="3"/>
+            <circle cx="0" cy="10" r="17" fill="#c9963a"/>
+            <circle cx="0" cy="10" r="12" fill="#fdf6e3" stroke-width="2.5"/>
+            <path d="M0,10 V3 M0,10 L-6,13" fill="none" stroke-width="2.5"/>
+          </g>
+
+          <!-- Middle Right Shelf: Brass Terrestrial Globe & Brass Tripod Telescope -->
+          <path d="M1230,456 L1254,516 M1530,456 L1506,516" stroke="#42281a" stroke-width="14"/>
+          <rect x="1192" y="430" width="418" height="28" rx="6" fill="#6c432a"/>
+          <!-- Terrestrial Globe -->
+          <g transform="translate(1306, 352)">
             <ellipse cx="0" cy="70" rx="34" ry="8" fill="#6c4527"/>
             <rect x="-7" y="48" width="14" height="20" rx="3" fill="#c99944"/>
             <path d="M-28,-38 A54,54 0 1 1 28,44" fill="none" stroke="#d5a64e" stroke-width="6.5"/>
             <circle cx="0" cy="0" r="46" fill="#4f998a"/>
-            <!-- Stylized Map Continents -->
             <path d="M-24,-22 C-10,-28 6,-18 2,-4 C-2,8 -16,20 -26,12 C-34,4 -32,-16 -24,-22 Z" fill="#dfc48d" stroke-width="3"/>
             <path d="M14,-14 C28,-16 38,-2 34,14 C28,26 14,24 12,10 C10,-2 6,-12 14,-14 Z" fill="#d3b47a" stroke-width="3"/>
             <ellipse cx="-16" cy="-16" rx="10" ry="6" transform="rotate(-30 -16 -16)" fill="#ffffff" stroke="none" opacity="0.28"/>
           </g>
-
-          <!-- Brass Hourglass & Standing Tome -->
-          <g transform="translate(1454, 344)">
-            <rect x="-30" y="74" width="60" height="12" rx="4" fill="#6c4527"/>
-            <rect x="-30" y="-44" width="60" height="12" rx="4" fill="#6c4527"/>
-            <line x1="-22" y1="-32" x2="-22" y2="74" stroke="#d5a64e" stroke-width="5"/>
-            <line x1="22" y1="-32" x2="22" y2="74" stroke="#d5a64e" stroke-width="5"/>
-            <path d="M-16,-32 H16 C16,-4 4,8 0,20 C4,32 16,44 16,74 H-16 C-16,44 -4,32 0,20 C-4,8 -16,-4 -16,-32 Z" fill="#e6f2ef" fill-opacity="0.72"/>
-            <path d="M-13,50 C-8,42 8,42 13,50 L14,72 H-14 Z" fill="#e6be6c" stroke="none"/>
-            <path d="M-10,-8 Q0,4 10,-8 Z" fill="#e6be6c" stroke="none"/>
+          <!-- Brass Spyglass Telescope on Tripod -->
+          <g transform="translate(1468, 360)">
+            <path d="M0,0 L-30,70 M0,0 L0,70 M0,0 L30,70" fill="none" stroke="#5b3720" stroke-width="6"/>
+            <g transform="rotate(-18)">
+              <rect x="-56" y="-12" width="84" height="20" rx="5" fill="#dfb153"/>
+              <rect x="24" y="-9" width="38" height="14" rx="4" fill="#c7953c"/>
+              <ellipse cx="-56" cy="-2" rx="7" ry="12" fill="#8fc6cf"/>
+            </g>
+            <circle cx="0" cy="0" r="8" fill="#d5a64e"/>
           </g>
 
-          <!-- Lower Right Stacked Books -->
-          <rect x="1290" y="610" width="228" height="54" rx="8" fill="#325b4b"/>
-          <rect x="1302" y="618" width="204" height="38" rx="4" fill="#ebe0c4"/>
-          <rect x="1312" y="560" width="194" height="50" rx="8" fill="#8f3b38"/>
-          <rect x="1324" y="568" width="170" height="34" rx="4" fill="#ebe0c4"/>
-          <rect x="1332" y="514" width="160" height="46" rx="8" fill="#9b6f32"/>
-          <path d="M1350,526 H1474" stroke="#f5d488" stroke-width="3.5"/>
+          <!-- Lower Right Shelf: Vintage Box Bellows Camera & Brass Lantern -->
+          <g transform="translate(1338, 608)">
+            <rect x="-44" y="-8" width="88" height="62" rx="8" fill="#493326"/>
+            <rect x="-30" y="6" width="60" height="36" rx="4" fill="#2d201a"/>
+            <circle cx="0" cy="24" r="16" fill="#d9ab52"/>
+            <circle cx="0" cy="24" r="9" fill="#5e93a6"/>
+            <ellipse cx="-3" cy="21" rx="3" ry="2" fill="#ffffff" stroke="none" opacity="0.7"/>
+          </g>
+          <g transform="translate(1466, 594)">
+            <path d="M-24,68 H24 L18,12 H-18 Z" fill="#d5a64e"/>
+            <rect x="-13" y="20" width="26" height="36" rx="3" fill="#ffeba6" stroke-width="2.5"/>
+            <path d="M-22,12 C-16,-4 16,-4 22,12 Z" fill="#b48332"/>
+            <path d="M-12,-2 C-12,-18 12,-18 12,-2" fill="none" stroke="#181818" stroke-width="4"/>
+          </g>
         </g>
 
-        <!-- Warm Candlelight Floating Dust Motes (twinkle & drift when background animates!) -->
+        <!-- Sunbeam Dust Motes Drifting Across the Shop -->
         <g class="study-motes" fill="#ffe89c" stroke="none">
           <circle class="mote mote-a" cx="220" cy="210" r="3.5"/>
           <circle class="mote mote-b" cx="385" cy="145" r="2.8"/>
@@ -313,6 +390,12 @@
     </button>
   </div>
 
+  <!-- Subtle Bottom-Left Voice Engine Warmup Pill -->
+  <div id="voice-warmup-pill" class="voice-warmup-pill" role="status" aria-live="polite" hidden>
+    <span class="warmup-dot" aria-hidden="true"></span>
+    <span>Warming up Hermes's voice…</span>
+  </div>
+
   <!-- Native light-dismiss Settings Popover -->
   <div id="parent-options" class="options-popover" popover="auto">
     <h2 class="options-title">Settings</h2>
@@ -335,9 +418,25 @@
         <option value="sequential">In Order</option>
       </select>
     </div>
+    <div class="options-group">
+      <label class="options-label" for="music-track-select">Shop Music</label>
+      <select id="music-track-select" class="options-select">
+        <option value="hidden-agenda" selected>Hidden Agenda (Antique Shop)</option>
+        <option value="george-street-shuffle">George Street Shuffle (Cozy Jazz)</option>
+        <option value="fairytale-waltz">Fairytale Waltz (Music Box)</option>
+      </select>
+    </div>
+    <div class="options-group options-row">
+      <label class="options-label" for="lowercase-checkbox">Show Lowercase Pairs (D d)</label>
+      <input type="checkbox" id="lowercase-checkbox" class="options-check">
+    </div>
     <div class="options-group options-row">
       <label class="options-label" for="fast-mode-checkbox">Fast Mode</label>
       <input type="checkbox" id="fast-mode-checkbox" class="options-check">
+    </div>
+    <div class="options-group options-row">
+      <label class="options-label" for="calm-mode-checkbox">Calm Mode (Gentler Motion)</label>
+      <input type="checkbox" id="calm-mode-checkbox" class="options-check">
     </div>
     <div class="options-group options-row">
       <label class="options-label" for="music-checkbox">Happy Thinking Music</label>
@@ -351,6 +450,9 @@
       <label class="options-label" for="hint-checkbox">Highlight Key Immediately</label>
       <input type="checkbox" id="hint-checkbox" class="options-check" checked>
     </div>
+    <button type="button" id="change-activity-btn" class="options-action-btn">
+      Change Activity
+    </button>
     <button type="button" id="change-name-btn" class="options-action-btn">
       Change Your Name
     </button>
@@ -367,8 +469,10 @@
       (MIT), and
       <a href="https://github.com/xenova/phonemizer.js" target="_blank" rel="noopener">Phonemizer.js</a>
       / <a href="https://github.com/espeak-ng/espeak-ng" target="_blank" rel="noopener">eSpeak NG</a>
-      (Apache 2.0 / GPLv3).
-      <a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Voice Credits &amp; Licenses</a>
+      (Apache 2.0 / GPLv3). Shop music by
+      <a href="https://incompetech.com" target="_blank" rel="noopener">Kevin MacLeod</a>
+      (CC BY 4.0).
+      <a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener">Credits &amp; Licenses</a>
     </div>
   </div>
 
@@ -438,16 +542,18 @@
           <!-- Right Paper-Release Lever -->
           <path d="M1024,28 L1040,-2 L1050,2 L1036,30 Z" class="tw-metal"/>
 
-          <!-- Left & Right Ribbed Cylindrical Platen Knobs -->
+          <!-- Left & Right Ribbed Cylindrical Platen Knobs with Burnished Brass Rings -->
           <rect x="168" y="12" width="44" height="46" rx="8" class="tw-knob"/>
           <path d="M173,21 H207 M173,29 H207 M173,37 H207 M173,45 H207" fill="none" stroke-width="2.8"/>
+          <rect x="200" y="14" width="12" height="42" rx="3" class="tw-brass" stroke-width="3"/>
           <rect x="1068" y="12" width="44" height="46" rx="8" class="tw-knob"/>
           <path d="M1073,21 H1107 M1073,29 H1107 M1073,37 H1107 M1073,45 H1107" fill="none" stroke-width="2.8"/>
+          <rect x="1068" y="14" width="12" height="42" rx="3" class="tw-brass" stroke-width="3"/>
 
-          <!-- Chrome Axle Collars & Carriage End-Caps -->
-          <rect x="212" y="24" width="22" height="22" rx="3" class="tw-metal"/>
+          <!-- Burnished Brass Axle Collars & Carriage End-Caps -->
+          <rect x="212" y="24" width="22" height="22" rx="3" class="tw-brass"/>
           <rect x="232" y="16" width="28" height="40" rx="6" class="tw-body-side"/>
-          <rect x="1046" y="24" width="22" height="22" rx="3" class="tw-metal"/>
+          <rect x="1046" y="24" width="22" height="22" rx="3" class="tw-brass"/>
           <rect x="1020" y="16" width="28" height="40" rx="6" class="tw-body-side"/>
 
           <!-- Wide Dark Rubber Platen Roller -->
@@ -459,6 +565,20 @@
       <!-- UPPER STAGE: PLAIN TYPING PAPER EMERGING FROM PLATEN + LEAPING CRITTER -->
       <div class="paper-stage">
         <div id="paper-sheet" class="paper-sheet">
+          <!-- Visible Listen Again button for pre-readers -->
+          <button
+            type="button"
+            id="paper-replay-btn"
+            class="paper-replay-btn"
+            aria-label="Listen again"
+            title="Listen again"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M16.5 8.5a5 5 0 0 1 0 7M19.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </button>
+
           <!-- Shared rainbow gradient (always rendered so both single & word SVGs resolve it) -->
           <svg class="shared-svg-defs" width="0" height="0" aria-hidden="true">
             <defs>
@@ -508,75 +628,93 @@
         <div id="critter-stage" class="critter-stage"></div>
       </div>
 
-      <!-- LOWER STAGE: WOODEN STUDY DESK + WISE OLD MAN HERMES 3000 TYPEWRITER -->
+      <!-- LOWER STAGE: ANTIQUE SHOP COUNTER + ECCENTRIC ANTIQUE SHOPKEEPER HERMES 3000 -->
       <div class="hermes-typewriter">
-        <!-- Wooden Desk, Inkwell & Feather Quill, Desk Candles & Stacked Books -->
+        <!-- Oak Shop Counter, Leather Curiosity Suitcase, Brass Counter Bell, Yorkshire Tea & Magnifying Glass -->
         <svg class="study-desk-svg" aria-hidden="true" viewBox="0 0 1280 612">
-          <defs>
-            <radialGradient id="desk-candle-halo" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#ffe78f" stop-opacity="0.9"/>
-              <stop offset="38%" stop-color="#ffba42" stop-opacity="0.36"/>
-              <stop offset="100%" stop-color="#ff9922" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
           <g stroke="#181818" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round">
-            <!-- Warm Carved Oak Desk Surface & Thick Front Bevel (spans full viewport width) -->
+            <!-- Warm Carved Oak Shop Counter Surface & Thick Front Bevel (spans full viewport width) -->
             <polygon points="-580,455 1860,455 2040,602 -760,602" fill="#8b5530"/>
             <rect x="-760" y="602" width="2800" height="44" fill="#633a1f"/>
             <rect x="-760" y="646" width="2800" height="750" fill="#462714"/>
-            <!-- Subtle Desk Wood Grain & Edge Highlight -->
+            <!-- Subtle Counter Wood Grain & Edge Highlight -->
             <path d="M-740,602 H2020" stroke="#b3784c" stroke-width="3.5" opacity="0.65"/>
             <path d="M-420,510 Q-180,502 60,515 M1190,520 Q1380,512 1620,524 M-280,558 Q-60,552 88,564 M1180,572 Q1340,566 1560,576" fill="none" stroke="#5a3319" stroke-width="3" opacity="0.55"/>
             <path d="M-400,624 H320 M600,624 H1720" fill="none" stroke="#3c2110" stroke-width="3" opacity="0.6"/>
 
-            <!-- Left Desk Edge: Cozy Stacked Scholar's Volumes -->
-            <g transform="translate(-140, 442)">
-              <rect x="0" y="58" width="208" height="42" rx="7" fill="#3a5e4e"/>
-              <rect x="12" y="65" width="184" height="28" rx="4" fill="#eadbc0"/>
-              <rect x="16" y="16" width="186" height="42" rx="7" fill="#7d3b32"/>
-              <rect x="28" y="23" width="162" height="28" rx="4" fill="#f1e4cb"/>
-              <path d="M40,30 H170" stroke="#e4b75d" stroke-width="3"/>
+            <!-- Left Counter Edge: Vintage Leather Curiosity Suitcase with Brass Clasps & Tag -->
+            <g transform="translate(-145, 434)">
+              <ellipse cx="96" cy="116" rx="108" ry="12" fill="#2a160c" stroke="none" opacity="0.4"/>
+              <path d="M62,12 C62,-6 130,-6 130,12" fill="none" stroke="#4f2916" stroke-width="11"/>
+              <rect x="0" y="14" width="192" height="100" rx="14" fill="#7c4222"/>
+              <rect x="8" y="22" width="176" height="84" rx="9" fill="#92502a" stroke-width="3"/>
+              <!-- Brass Corner Guards & Vertical Leather Straps -->
+              <rect x="40" y="14" width="18" height="100" rx="3" fill="#592e17"/>
+              <rect x="134" y="14" width="18" height="100" rx="3" fill="#592e17"/>
+              <rect x="38" y="48" width="22" height="16" rx="3" fill="#e0b252"/>
+              <rect x="132" y="48" width="22" height="16" rx="3" fill="#e0b252"/>
+              <path d="M0,34 Q18,34 18,14 H0 Z M192,34 Q174,34 174,14 H192 Z" fill="#d9aa4e"/>
+              <!-- Swinging Cream Luggage Tag -->
+              <g transform="translate(154, 16) rotate(12)">
+                <line x1="0" y1="0" x2="6" y2="14" stroke="#f3e6c8" stroke-width="2.5"/>
+                <polygon points="-2,12 16,12 16,46 7,52 -2,46" fill="#f7ebd2" stroke-width="2.8"/>
+                <circle cx="7" cy="20" r="2.2" fill="#b34136" stroke="none"/>
+              </g>
             </g>
 
-            <!-- Right Desk Edge: Glass Inkwell & Feather Quill -->
-            <g transform="translate(1152, 260)">
-              <!-- Soft desk shadow under inkwell -->
-              <ellipse cx="48" cy="248" rx="44" ry="12" fill="#2a160c" stroke="none" opacity="0.45"/>
-              <!-- Feather Quill -->
-              <path d="M52,195 Q76,105 138,14 C146,38 142,84 114,132 L124,138 Q104,158 92,162 L98,172 Q76,184 56,198 Z" fill="#efe2c4"/>
-              <path d="M52,198 Q84,118 138,14" fill="none" stroke="#9d8356" stroke-width="3.2"/>
-              <path d="M84,134 L106,120 M96,106 L120,94 M108,82 L130,72" fill="none" stroke="#c8b082" stroke-width="2.4"/>
-              <!-- Dark Glass Inkwell -->
-              <path d="M22,202 H74 L84,234 C86,244 76,252 48,252 C20,252 10,244 12,234 Z" fill="#283546"/>
-              <rect x="30" y="188" width="36" height="16" rx="5" fill="#465970"/>
-              <ellipse cx="48" cy="188" rx="14" ry="5" fill="#18202c"/>
-              <path d="M25,214 Q22,232 34,242" fill="none" stroke="#8ab0d4" stroke-width="3" opacity="0.6"/>
+            <!-- Right Counter Edge: Shiny Brass Counter Service Bell (Interactive Easter Egg!) -->
+            <g id="counter-bell-group" class="counter-bell-group" transform="translate(1242, 456)">
+              <ellipse cx="0" cy="14" rx="42" ry="10" fill="#2a160c" stroke="none" opacity="0.45"/>
+              <!-- Walnut plinth base -->
+              <ellipse cx="0" cy="6" rx="38" ry="11" fill="#3a2012"/>
+              <path d="M-34,4 L-31,-6 H31 L34,4 C34,12 -34,12 -34,4 Z" fill="#5b341d"/>
+              <!-- Gleaming brass bell dome -->
+              <path d="M-30,-4 C-30,-42 30,-42 30,-4 C30,2 -30,2 -30,-4 Z" fill="#e8ba54"/>
+              <path d="M-16,-25 C-11,-32 0,-34 9,-30" fill="none" stroke="#fff6cf" stroke-width="4" opacity="0.82"/>
+              <!-- Top striker plunger -->
+              <rect x="-4" y="-42" width="8" height="10" rx="2" fill="#c7953c"/>
+              <ellipse cx="0" cy="-43" rx="9" ry="4.5" fill="#fff0b0"/>
             </g>
 
-            <!-- Right Desk Edge: Pair of Melted Glowing Candles -->
-            <g transform="translate(1248, 396)">
-              <ellipse cx="52" cy="158" rx="46" ry="12" fill="#2a160c" stroke="none" opacity="0.45"/>
-              <circle cx="34" cy="48" r="70" fill="url(#desk-candle-halo)" stroke="none"/>
-              <circle cx="72" cy="76" r="64" fill="url(#desk-candle-halo)" stroke="none"/>
-              <!-- Taller Rear Candle -->
-              <path d="M16,154 V78 C16,73 52,73 52,78 V154 Z" fill="#f7ebd2"/>
-              <path d="M18,82 Q26,104 34,86 Q42,108 50,84" fill="#fff7e2"/>
-              <path d="M34,76 V67" stroke="#181818" stroke-width="2.8"/>
-              <g class="candle-flame">
-                <path d="M34,28 C44,44 46,60 34,67 C22,60 24,44 34,28 Z" fill="#ffae34"/>
-                <path d="M34,42 C39,50 40,60 34,64 C28,60 29,50 34,42 Z" fill="#fff8be"/>
+            <!-- Right Counter Edge: Steaming Striped Mug of Yorkshire Tea -->
+            <g transform="translate(1322, 502)">
+              <ellipse cx="0" cy="26" rx="38" ry="10" fill="#2a160c" stroke="none" opacity="0.45"/>
+              <!-- Cork Coaster -->
+              <ellipse cx="0" cy="22" rx="32" ry="8" fill="#a87446"/>
+              <!-- Gentle Steaming Tea Wisps -->
+              <g class="tea-steam" fill="none" stroke="#fff4d6" stroke-width="3.6" opacity="0.72">
+                <path d="M-12,-36 Q-18,-48 -10,-60 Q-4,-70 -11,-82"/>
+                <path d="M8,-38 Q16,-52 7,-64 Q0,-76 9,-88"/>
               </g>
-              <!-- Shorter Front Candle -->
-              <path d="M54,158 V104 C54,99 90,99 90,104 V158 Z" fill="#f2e2c0"/>
-              <path d="M56,108 Q64,126 72,112 Q80,128 88,108" fill="#fff7e2"/>
-              <path d="M72,102 V93" stroke="#181818" stroke-width="2.8"/>
-              <g class="candle-flame">
-                <path d="M72,56 C82,72 84,86 72,93 C60,86 62,72 72,56 Z" fill="#ffae34"/>
-                <path d="M72,70 C77,78 78,86 72,90 C66,86 67,78 72,70 Z" fill="#fff8be"/>
-              </g>
+              <!-- Striped Mug -->
+              <path d="M24,-18 C42,-18 42,14 24,14" fill="none" stroke="#181818" stroke-width="5.5"/>
+              <rect x="-26" y="-28" width="52" height="50" rx="8" fill="#f7eed8"/>
+              <rect x="-26" y="-14" width="52" height="10" fill="#d34c3f" stroke="none"/>
+              <rect x="-26" y="4" width="52" height="10" fill="#3b7496" stroke="none"/>
+              <rect x="-26" y="-28" width="52" height="50" rx="8" fill="none"/>
+              <ellipse cx="0" cy="-26" rx="24" ry="6" fill="#e6d6b8"/>
+              <ellipse cx="0" cy="-26" rx="19" ry="4" fill="#9c5425" stroke-width="2"/>
+            </g>
+
+            <!-- Right Counter Fore-Edge: Brass Antique Magnifying Glass -->
+            <g transform="translate(1248, 536) rotate(-18)">
+              <rect x="20" y="-6" width="50" height="12" rx="5" fill="#522c17"/>
+              <rect x="14" y="-5" width="10" height="10" rx="2" fill="#e2b455"/>
+              <circle cx="-4" cy="0" r="21" fill="#d8eff2" fill-opacity="0.76" stroke="#d5a446" stroke-width="6"/>
+              <circle cx="-4" cy="0" r="24" fill="none" stroke="#181818" stroke-width="3.5"/>
+              <path d="M-15,-10 A12,12 0 0 1 -2,-14" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.8"/>
             </g>
           </g>
         </svg>
+
+        <!-- Clickable Counter Bell Overlay Button -->
+        <button
+          type="button"
+          id="shop-bell-btn"
+          class="shop-bell-hotspot"
+          aria-label="Ring the antique shop bell"
+          title="Ring the shop bell!"
+        ></button>
 
         <svg id="hermes-svg" class="hermes-svg" aria-hidden="true" viewBox="0 0 1280 612">
           <defs>
@@ -586,10 +724,10 @@
             </pattern>
             <!-- Sclera Clip Paths so Eye-Tracking Pupils Glide Cleanly Inside Eye Outlines -->
             <clipPath id="eye-clip-left">
-              <ellipse cx="576" cy="103" rx="17" ry="21.5"/>
+              <ellipse cx="576" cy="103" rx="19.5" ry="23.5"/>
             </clipPath>
             <clipPath id="eye-clip-right">
-              <ellipse cx="704" cy="103" rx="17" ry="21.5"/>
+              <ellipse cx="704" cy="103" rx="19.5" ry="23.5"/>
             </clipPath>
           </defs>
 
@@ -706,11 +844,11 @@
               <circle cx="1042" cy="142" r="4" class="tw-metal" stroke-width="2.4"/>
             </g>
 
-            <!-- Vintage Ribbon Color Selector Dots & Chrome Trim Latches -->
+            <!-- Vintage Ribbon Color Selector Dots & Burnished Brass Trim Latches -->
             <circle cx="1002" cy="152" r="4.5" class="tw-ribbon-dot-a" stroke-width="2.8"/>
             <circle cx="1002" cy="168" r="4.5" class="tw-ribbon-dot-b" stroke-width="2.8"/>
-            <rect x="224" y="204" width="24" height="14" rx="5" class="tw-metal" stroke-width="3.2"/>
-            <rect x="1032" y="204" width="24" height="14" rx="5" class="tw-metal" stroke-width="3.2"/>
+            <rect x="224" y="204" width="24" height="14" rx="5" class="tw-brass" stroke-width="3.2"/>
+            <rect x="1032" y="204" width="24" height="14" rx="5" class="tw-brass" stroke-width="3.2"/>
 
             <!-- CONTOURED DARK STEPPED KEYWELL BEZEL RIM (Recessed cleanly inside the cast-metal body!) -->
             <path
@@ -734,106 +872,115 @@
 
           <!-- ICONIC HERMES 3000 WINGED NAMEPLATE ESCUTCHEON ON LOWER HOOD TRIM STRIP -->
           <g class="hermes-badge-group">
-            <path d="M472,208 H544 M486,214 H544 M736,208 H808 M736,214 H794" stroke="#181818" stroke-width="2.4" stroke-linecap="round" opacity="0.58"/>
-            <rect x="554" y="200" width="172" height="22" rx="6" class="tw-badge-plate" stroke="#181818" stroke-width="3.2"/>
-            <text x="640" y="216.5" font-size="16" text-anchor="middle" class="hermes-logo-text">HERMES</text>
+            <path d="M472,202 H550 M486,208 H550 M730,202 H808 M730,208 H794" stroke="#181818" stroke-width="2.4" stroke-linecap="round" opacity="0.58"/>
+            <rect x="562" y="194" width="156" height="20" rx="5" class="tw-badge-plate" stroke="#181818" stroke-width="3.2"/>
+            <text x="640" y="209.5" font-size="14.5" text-anchor="middle" class="hermes-logo-text">HERMES</text>
           </g>
 
-          <!-- HERMES' KINDLY OLD SCHOLAR FACE: SPECTACLES, BUSHY BROWS, EYE-TRACKING EYES & MOUSTACHE -->
+          <!-- HERMES' EXPRESSIVE NORTHERN ANTIQUE-SHOPKEEPER FACE (No Spectacles, No Moustache!) -->
           <g class="hermes-face" stroke="#181818" stroke-linecap="round" stroke-linejoin="round">
-            <!-- Soft Rosy Scholar Cheeks Outside Spectacles -->
-            <ellipse cx="444" cy="142" rx="22" ry="10" class="tw-cheek" stroke="none"/>
-            <ellipse cx="836" cy="142" rx="22" ry="10" class="tw-cheek" stroke="none"/>
+            <!-- Rosy Cartoon Cheeks -->
+            <ellipse cx="510" cy="134" rx="20" ry="9" class="tw-cheek" stroke="none"/>
+            <ellipse cx="770" cy="134" rx="20" ry="9" class="tw-cheek" stroke="none"/>
 
-            <!-- Subtle Mechanical Type-Guide Clip Above Spectacle Bridge (Between Lenses) -->
-            <rect x="629" y="62" width="22" height="15" rx="3" class="tw-metal" stroke-width="3.2"/>
-            <path d="M635,62 V77 M645,62 V77" fill="none" stroke-width="2"/>
+            <!-- Burnished Brass Type-Guide Clip Between Eyes -->
+            <rect x="629" y="60" width="22" height="15" rx="3" class="tw-brass" stroke-width="3.2"/>
+            <path d="M635,60 V75 M645,60 V75" fill="none" stroke-width="2"/>
 
-            <!-- 1930s PIE-CUT EYES CLEANLY CENTERED INSIDE ROUND SPECTACLES (Track Next Key!) -->
+            <!-- WIDE-SET 1930s PIE-CUT EYES (Track Next Target Key!) -->
             <g class="eyes-open">
               <!-- Left Eye Socket & Clipped Gaze-Tracking Pupil -->
               <g id="eye-left" class="eye-unit">
-                <ellipse cx="576" cy="103" rx="18.5" ry="23" fill="#ffffff" stroke-width="4.2"/>
+                <ellipse cx="576" cy="103" rx="21" ry="25" fill="#ffffff" stroke-width="4.4"/>
                 <g clip-path="url(#eye-clip-left)">
                   <g id="pupil-left" class="eye-pupil">
-                    <ellipse cx="576" cy="103" rx="10" ry="14" fill="#181818" stroke="none"/>
-                    <polygon points="575,103 589,94 589,110" fill="#ffffff" stroke="none"/>
+                    <ellipse cx="576" cy="103" rx="11" ry="15" fill="#181818" stroke="none"/>
+                    <polygon points="575,103 590,93 590,111" fill="#ffffff" stroke="none"/>
+                    <circle cx="571" cy="96" r="2.6" fill="#ffffff" stroke="none" opacity="0.85"/>
                   </g>
                 </g>
               </g>
 
               <!-- Right Eye Socket & Clipped Gaze-Tracking Pupil -->
               <g id="eye-right" class="eye-unit">
-                <ellipse cx="704" cy="103" rx="18.5" ry="23" fill="#ffffff" stroke-width="4.2"/>
+                <ellipse cx="704" cy="103" rx="21" ry="25" fill="#ffffff" stroke-width="4.4"/>
                 <g clip-path="url(#eye-clip-right)">
                   <g id="pupil-right" class="eye-pupil">
-                    <ellipse cx="704" cy="103" rx="10" ry="14" fill="#181818" stroke="none"/>
-                    <polygon points="703,103 717,94 717,110" fill="#ffffff" stroke="none"/>
+                    <ellipse cx="704" cy="103" rx="11" ry="15" fill="#181818" stroke="none"/>
+                    <polygon points="703,103 718,93 718,111" fill="#ffffff" stroke="none"/>
+                    <circle cx="699" cy="96" r="2.6" fill="#ffffff" stroke="none" opacity="0.85"/>
                   </g>
                 </g>
               </g>
             </g>
 
-            <!-- BUZZING / OOPS SQUINTING EYES (> <) INSIDE GLASSES -->
-            <g class="eyes-buzz" fill="none" stroke-width="5.6">
-              <path d="M563,92 L589,103 L563,114"/>
-              <path d="M717,92 L691,103 L717,114"/>
+            <!-- BUZZING / OOPS SQUINTING EYES (> <) -->
+            <g class="eyes-buzz" fill="none" stroke-width="5.8">
+              <path d="M562,90 L590,103 L562,116"/>
+              <path d="M718,90 L690,103 L718,116"/>
               <!-- Comic Sweat Drop -->
               <path d="M776,58 C768,72 772,82 780,82 C788,82 792,72 776,58 Z" fill="#ffffff" stroke-width="3.8"/>
             </g>
 
-            <!-- ROUND WIRE-RIMMED SCHOLAR SPECTACLES (WITH HINGE LUGS, LENS GLARE & TEMPLE ARMS) -->
-            <g class="tw-glasses">
-              <!-- Temple Arms sweeping gently up to the upper hood panel seams (away from mustache!) -->
-              <path d="M535,96 L306,86" fill="none" stroke="#222220" stroke-width="4.8"/>
-              <path d="M745,96 L974,86" fill="none" stroke="#222220" stroke-width="4.8"/>
-              <!-- Brass Endpiece Hinge Lugs -->
-              <rect x="535" y="92" width="9" height="8" rx="2" class="tw-metal" stroke="#222220" stroke-width="3"/>
-              <rect x="736" y="92" width="9" height="8" rx="2" class="tw-metal" stroke="#222220" stroke-width="3"/>
-              <!-- Translucent Spectacle Lenses -->
-              <circle cx="576" cy="103" r="31" fill="#ffffff" fill-opacity="0.18" stroke="#222220" stroke-width="5.2"/>
-              <circle cx="704" cy="103" r="31" fill="#ffffff" fill-opacity="0.18" stroke="#222220" stroke-width="5.2"/>
-              <!-- Inner Metallic Rim Highlight -->
-              <circle cx="576" cy="103" r="27.4" fill="none" stroke="#80827c" stroke-width="1.5" opacity="0.65"/>
-              <circle cx="704" cy="103" r="27.4" fill="none" stroke="#80827c" stroke-width="1.5" opacity="0.65"/>
-              <!-- Subtle Diagonal Glass Specular Glare -->
-              <path d="M555,86 L568,77 M552,95 L575,80" fill="none" stroke="#ffffff" stroke-width="2.8" opacity="0.58"/>
-              <path d="M683,86 L696,77 M680,95 L703,80" fill="none" stroke="#ffffff" stroke-width="2.8" opacity="0.58"/>
-              <!-- Curved Nose Bridge -->
-              <path d="M607,97 Q640,86 673,97" fill="none" stroke="#222220" stroke-width="5.2"/>
+            <!-- EXPRESSIVE DARK-INK COMIC EYEBROWS -->
+            <g class="tw-brows" stroke="#181818" stroke-width="3">
+              <path d="M542,72 C554,59 582,58 604,67 C606,71 601,74 595,72 C578,66 558,67 542,72 Z" fill="#181818"/>
+              <path d="M738,72 C726,59 698,58 676,67 C674,71 679,74 685,72 C702,66 722,67 738,72 Z" fill="#181818"/>
             </g>
 
-            <!-- BUSHY SILVER-WHITE KINDLY EYEBROWS (Arched cleanly above spectacle rims) -->
-            <g class="tw-brows" stroke="#181818" stroke-width="3.8">
-              <path d="M528,65 C536,55 568,54 602,60 C608,61.5 606,65 598,64 C574,61.5 546,62.5 528,65 Z" class="tw-hair-fill"/>
-              <path d="M752,65 C744,55 712,54 678,60 C672,61.5 674,65 682,64 C706,61.5 734,62.5 752,65 Z" class="tw-hair-fill"/>
+            <!-- CUTE ROUNDED NOSE-STUD -->
+            <ellipse cx="640" cy="122" rx="12" ry="8" class="tw-body-hood" stroke-width="4"/>
+            <ellipse cx="636" cy="119.5" rx="4.2" ry="1.8" fill="#ffffff" stroke="none" opacity="0.58"/>
+
+            <!-- WIDE UNOBSTRUCTED EXPRESSIVE MOUTHS -->
+            <!-- Mouth State 1: Warm Cheeky Grin + Comic Dimples -->
+            <g class="mouth-prompt" fill="none" stroke-width="4.4">
+              <path d="M596,154 Q640,180 684,154"/>
+              <path d="M590,150 Q596,154 592,160" stroke-width="3.4"/>
+              <path d="M690,150 Q684,154 688,160" stroke-width="3.4"/>
             </g>
 
-            <!-- KINDLY ROUNDED SCHOLAR NOSE (Between lower spectacle rims above mustache) -->
-            <ellipse cx="640" cy="120" rx="13" ry="8.5" class="tw-body-hood" stroke-width="4"/>
-            <ellipse cx="636" cy="117.5" rx="4.5" ry="2" fill="#ffffff" stroke="none" opacity="0.55"/>
-
-            <!-- EXPRESSIVE MOUTHS PEEKING CLEANLY UNDER MUSTACHE CENTER -->
-            <!-- Mouth State 1: Gentle Warm Wise Smile -->
-            <path class="mouth-prompt" d="M622,172 Q640,182 658,172" fill="none" stroke-width="4.2"/>
-
-            <!-- Mouth State 2: Joyful Celebrating Laugh! -->
+            <!-- Mouth State 2: Big Joyful Laugh with Teeth & Rosy Tongue -->
             <g class="mouth-celebrate" stroke-width="4">
-              <path d="M616,168 C619,190 661,190 664,168 Z" fill="#701924"/>
-              <path d="M625,182 C632,176 648,176 655,182 C648,187 632,187 625,182 Z" fill="#ff758f" stroke="none"/>
+              <path d="M594,148 C600,188 680,188 686,148 Z" fill="#701924"/>
+              <path d="M604,149 H676 L673,157 Q640,160 607,157 Z" fill="#ffffff" stroke-width="2.6"/>
+              <path d="M616,174 C626,164 654,164 664,174 C654,183 626,183 616,174 Z" fill="#ff758f" stroke="none"/>
             </g>
 
-            <!-- Mouth State 3: Silly Wavy Buzz Mouth -->
-            <path class="mouth-buzz" d="M616,175 Q628,169 640,175 T664,175" fill="none" stroke-width="4.2"/>
+            <!-- Mouth State 3: Silly Wavy "Oops!" Mouth -->
+            <path class="mouth-buzz" d="M602,162 Q615,153 628,162 T654,162 T680,162" fill="none" stroke-width="4.4"/>
+          </g>
 
-            <!-- KINDLY SCHOLAR HANDLEBAR MOUSTACHE (Cleanly below spectacles & above mouth) -->
-            <g class="tw-mustache" stroke="#181818" stroke-width="4.2">
-              <path
-                d="M640,136 C626,136 602,141 574,142 C542,143 518,139 504,130 C494,124 480,129 482,140 C485,154 508,163 542,163 C578,163 616,157 640,153 C664,157 702,163 738,163 C772,163 795,154 798,140 C800,129 786,124 776,130 C762,139 738,143 706,142 C678,141 654,136 640,136 Z"
-                class="tw-hair-fill"
-              />
-              <path d="M494,136 C498,142 508,143 514,138 M786,136 C782,142 772,143 766,138" fill="none" stroke="#181818" stroke-width="3.4"/>
-              <path d="M612,145 Q578,152 544,154 M668,145 Q702,152 736,154 M640,137 V152" fill="none" stroke="#8b908b" stroke-width="2.4"/>
+          <!-- JAUNTY NORTHERN ENGLISH TWEED FLAT CAP (Upper-left hood shoulder, clear of paper!) -->
+          <g transform="translate(262, 54) rotate(-13)" stroke="#181818" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round">
+            <g class="tw-flatcap">
+              <!-- Stitched Tweed Crown Dome -->
+              <path d="M-76,12 C-86,-16 -46,-36 16,-34 C68,-32 94,-10 92,10 C56,18 -26,20 -76,12 Z" class="tw-cap-tweed"/>
+              <!-- Subtle Tweed Panel Seams & Stitches -->
+              <path d="M-48,-16 Q4,-24 58,-12" fill="none" stroke="#3c2b1a" stroke-width="2.6" opacity="0.58"/>
+              <path d="M-32,-26 L10,-28 L44,-18" fill="none" stroke="#d8be98" stroke-width="2" stroke-dasharray="5 5" opacity="0.55"/>
+              <!-- Dark Tweed Peaked Brim Jutting Left-Forward -->
+              <path d="M-84,12 C-66,2 -20,2 18,12 C-12,24 -64,24 -84,12 Z" class="tw-cap-brim"/>
+              <!-- Crown Covered Tweed Button -->
+              <circle cx="10" cy="-28" r="5.5" class="tw-cap-brim" stroke-width="3"/>
+            </g>
+          </g>
+
+          <!-- DAPPER ANTIQUE-SHOPKEEPER BOW TIE (Cleanly Centered at Collar Below HERMES Badge) -->
+          <g transform="translate(640, 227)" stroke="#181818" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round">
+            <g class="tw-bowtie">
+              <!-- Left & Right Bow Wings -->
+              <path d="M-8,-6 L-44,-16 C-50,-6 -50,6 -44,16 L-8,6 Z" class="tw-bowtie-fabric"/>
+              <path d="M8,-6 L44,-16 C50,-6 50,6 44,16 L8,6 Z" class="tw-bowtie-fabric"/>
+              <!-- Inner Pleat Folds -->
+              <path d="M-12,-2 L-30,-6 M-12,2 L-30,6 M12,-2 L30,-6 M12,2 L30,6" fill="none" stroke="#181818" stroke-width="2.2" opacity="0.6"/>
+              <!-- Cheeky Golden Polka Dots -->
+              <circle cx="-32" cy="-5" r="2.6" class="tw-brass" stroke="none"/>
+              <circle cx="-26" cy="6" r="2.6" class="tw-brass" stroke="none"/>
+              <circle cx="32" cy="-5" r="2.6" class="tw-brass" stroke="none"/>
+              <circle cx="26" cy="6" r="2.6" class="tw-brass" stroke="none"/>
+              <!-- Center Plump Bow Knot -->
+              <rect x="-10" y="-8" width="20" height="16" rx="5" class="tw-bowtie-fabric"/>
             </g>
           </g>
 
@@ -888,9 +1035,31 @@
     </div>
   </main>
 
-  <!-- Startup Player Name Modal -->
+  <!-- Startup Player Name / Welcome / Activity / Champion Modal -->
   <dialog id="name-prompt-dialog" class="name-prompt-dialog" closedby="none" aria-labelledby="name-prompt-title">
-    <div id="name-entry-step" class="name-prompt-step">
+    <!-- Step 0: Audio-Unlocking Shop Bell Welcome (First Visit) -->
+    <div id="welcome-bell-step" class="name-prompt-step welcome-bell-step" hidden>
+      <div class="welcome-bell-icon" aria-hidden="true">
+        <svg viewBox="0 0 88 80">
+          <ellipse cx="44" cy="68" rx="34" ry="8" fill="#5b341d" stroke="#181818" stroke-width="3.5"/>
+          <path d="M14,62 C14,22 74,22 74,62 C74,67 14,67 14,62 Z" fill="#f0c154" stroke="#181818" stroke-width="3.8"/>
+          <path d="M27,36 C33,29 44,27 54,30" fill="none" stroke="#fff8d6" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="40" y="16" width="8" height="10" rx="2" fill="#c7953c" stroke="#181818" stroke-width="3"/>
+          <ellipse cx="44" cy="14" rx="10" ry="4.5" fill="#fff0b0" stroke="#181818" stroke-width="3"/>
+          <path d="M12,24 L4,18 M15,15 L9,7 M76,24 L84,18 M73,15 L79,7" fill="none" stroke="#e84b3c" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h2 id="welcome-bell-title" class="name-prompt-title">Welcome to Hermes's Antique Shop!</h2>
+      <p class="welcome-bell-copy">Tap the brass bell below or press <strong>Enter</strong> to say hello and hear Hermes speak.</p>
+      <div class="name-prompt-actions">
+        <button type="button" id="enter-shop-btn" class="name-prompt-btn name-prompt-btn-bell">
+          Ring the Bell to Enter!
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 1: Name Entry -->
+    <div id="name-entry-step" class="name-prompt-step" hidden>
       <h2 id="name-prompt-title" class="name-prompt-title">What is your name?</h2>
       <form id="name-entry-form" class="name-entry-form" novalidate>
         <label class="visually-hidden" for="player-name-input">Your name</label>
@@ -901,7 +1070,6 @@
           maxlength="24"
           autocomplete="given-name"
           placeholder="Type your name..."
-          autofocus
           required
         >
         <p id="name-entry-error" class="name-prompt-error" hidden>Please type your name first!</p>
@@ -911,6 +1079,7 @@
       </form>
     </div>
 
+    <!-- Step 2: Spoken Y / N Name Confirmation -->
     <div id="name-confirm-step" class="name-prompt-step" hidden>
       <h2 id="name-confirm-title" class="name-prompt-title"><span id="name-confirm-value"></span>? Is that right?</h2>
       <p class="name-confirm-hint">Press <strong>Y</strong> for Yes or <strong>N</strong> for No</p>
@@ -920,11 +1089,15 @@
       </div>
     </div>
 
+    <!-- Step 3: 7-Option Spoken Activity Picker -->
     <div id="activity-picker-step" class="name-prompt-step activity-picker-step" hidden>
       <h2 id="activity-picker-title" class="name-prompt-title">
-        What would you like to work on, <span id="activity-player-name"></span>?
+        <span id="activity-title-prefix">What would you like to work on,</span> <span id="activity-player-name"></span><span id="activity-title-suffix">?</span>
       </h2>
       <p class="activity-picker-hint">Pick an adventure below or press <strong>1</strong>–<strong>7</strong></p>
+      <button type="button" id="switch-player-btn" class="switch-player-btn" hidden>
+        Not <span id="switch-player-name"></span>? Switch player
+      </button>
       <div id="activity-options-grid" class="activity-grid" role="group" aria-label="Practice activity choices">
         <button type="button" class="activity-option-btn" data-activity="alphabet-order" data-shortcut="1">
           <span class="activity-key-badge" aria-hidden="true">1</span>
@@ -975,6 +1148,25 @@
             <span class="activity-option-meta">3, 4 &amp; 5 letters (100 words)</span>
           </span>
         </button>
+      </div>
+    </div>
+
+    <!-- Step 4: Alphabet A -> Z Completion Trophy Modal -->
+    <div id="alphabet-champion-step" class="name-prompt-step alphabet-champion-step" hidden>
+      <div class="champion-trophy-wrap" aria-hidden="true">
+        <svg class="champion-trophy-svg" viewBox="0 0 110 100">
+          <path d="M30,18 H80 L74,50 C72,66 38,66 36,50 Z" fill="#ffd247" stroke="#181818" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M30,24 C14,24 14,48 34,48 M80,24 C96,24 96,48 76,48" fill="none" stroke="#e2a829" stroke-width="5" stroke-linecap="round"/>
+          <rect x="49" y="62" width="12" height="16" fill="#e2a829" stroke="#181818" stroke-width="3.5"/>
+          <rect x="34" y="78" width="42" height="12" rx="4" fill="#6b3e22" stroke="#181818" stroke-width="3.5"/>
+          <polygon points="55,26 59,36 70,37 61,44 64,54 55,48 46,54 49,44 40,37 51,36" fill="#fff7c4" stroke="#181818" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h2 id="alphabet-champion-title" class="name-prompt-title">Alphabet Champion!</h2>
+      <p class="champion-copy">Hooray, <strong id="champion-player-name"></strong>! You typed every letter from <strong>A</strong> to <strong>Z</strong>!</p>
+      <div class="name-prompt-actions">
+        <button type="button" id="champion-again-btn" class="name-prompt-btn name-prompt-btn-yes">Play A–Z Again</button>
+        <button type="button" id="champion-pick-btn" class="name-prompt-btn name-prompt-btn-primary">Pick a New Adventure</button>
       </div>
     </div>
   </dialog>

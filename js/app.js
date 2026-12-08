@@ -118,6 +118,7 @@
   const promptTarget = document.getElementById('prompt-target');
   const buzzFeedback = document.getElementById('buzz-feedback');
   const paperSheet = document.getElementById('paper-sheet');
+  const paperReplayBtn = document.getElementById('paper-replay-btn');
   const paperSingleSvg = document.getElementById('paper-single-svg');
   const paperLetterText = document.getElementById('paper-letter-text');
   const paperLetterShadow = document.getElementById('paper-letter-shadow');
@@ -128,6 +129,9 @@
   const calloutLeft = document.getElementById('callout-left');
   const calloutRight = document.getElementById('callout-right');
   const confettiLayer = document.getElementById('confetti-layer');
+  const shopBellBtn = document.getElementById('shop-bell-btn');
+  const counterBellGroup = document.getElementById('counter-bell-group');
+  const voiceWarmupPill = document.getElementById('voice-warmup-pill');
   const hermesSvg = document.getElementById('hermes-svg');
   const eyeLeft = document.getElementById('eye-left');
   const eyeRight = document.getElementById('eye-right');
@@ -154,18 +158,32 @@
   const optionsPopover = document.getElementById('parent-options');
   const modeSelect = document.getElementById('mode-select');
   const orderSelect = document.getElementById('order-select');
+  const musicTrackSelect = document.getElementById('music-track-select');
+  const lowercaseCheckbox = document.getElementById('lowercase-checkbox');
   const fastModeCheckbox = document.getElementById('fast-mode-checkbox');
+  const calmModeCheckbox = document.getElementById('calm-mode-checkbox');
   const musicCheckbox = document.getElementById('music-checkbox');
   const voiceCheckbox = document.getElementById('voice-checkbox');
   const hintCheckbox = document.getElementById('hint-checkbox');
+  const changeActivityBtn = document.getElementById('change-activity-btn');
   const skipBtn = document.getElementById('skip-letter-btn');
 
   const namePromptDialog = document.getElementById('name-prompt-dialog');
+  const welcomeBellStep = document.getElementById('welcome-bell-step');
+  const enterShopBtn = document.getElementById('enter-shop-btn');
   const nameEntryStep = document.getElementById('name-entry-step');
   const nameConfirmStep = document.getElementById('name-confirm-step');
   const activityPickerStep = document.getElementById('activity-picker-step');
+  const activityTitlePrefix = document.getElementById('activity-title-prefix');
   const activityPlayerName = document.getElementById('activity-player-name');
+  const activityTitleSuffix = document.getElementById('activity-title-suffix');
+  const switchPlayerBtn = document.getElementById('switch-player-btn');
+  const switchPlayerName = document.getElementById('switch-player-name');
   const activityOptionsGrid = document.getElementById('activity-options-grid');
+  const alphabetChampionStep = document.getElementById('alphabet-champion-step');
+  const championPlayerName = document.getElementById('champion-player-name');
+  const championAgainBtn = document.getElementById('champion-again-btn');
+  const championPickBtn = document.getElementById('champion-pick-btn');
   const nameEntryForm = document.getElementById('name-entry-form');
   const playerNameInput = document.getElementById('player-name-input');
   const nameEntryError = document.getElementById('name-entry-error');
@@ -184,14 +202,18 @@
   // State
   const state = {
     phase: 'prompting', // 'prompting' | 'buzzing' | 'celebrating'
-    mode: 'letters', // 'letters' | 'numbers' | 'both' | 'words'
+    mode: 'letters', // 'letters' | 'numbers' | 'both' | 'words' | 'words3' | 'words4' | 'words5'
     order: 'shuffle', // 'shuffle' | 'sequential'
+    musicTrack: 'hidden-agenda',
+    showLowercase: false,
     fastMode: false,
+    calmMode: false,
     soundOn: true,
     musicOn: true,
     voiceOn: true,
     showHint: true,
     hasInteracted: false,
+    warmthCount: 0,
     correctCount: 0,
     bestStreak: 0,
     hasResetStreak: false,
@@ -207,12 +229,15 @@
     buzzTimer: null,
     celebrateTimer: null,
     celebrateArmsTimer: null,
+    celebrateStartedAt: 0,
+    pendingAlphabetChampion: false,
     colorHintTimer: null,
     arrowHintTimer: null,
     handHintTimer: null,
     isInitialLoad: true,
     playerName: PLACEHOLDER_PLAYER_NAME,
-    namePromptPhase: 'entry', // 'entry' | 'confirm' | 'activity' | 'done'
+    hasSavedPlayerName: false,
+    namePromptPhase: 'welcome', // 'welcome' | 'entry' | 'confirm' | 'activity' | 'champion' | 'done'
     pendingPlayerName: '',
     hasGreeted: false,
     affirmationDeck: [],
@@ -286,6 +311,26 @@
     }
   }
 
+  function syncCalmModeUI() {
+    body.classList.toggle('is-calm-mode', state.calmMode);
+    if (calmModeCheckbox) {
+      calmModeCheckbox.checked = state.calmMode;
+    }
+  }
+
+  function syncLowercaseUI() {
+    if (lowercaseCheckbox) {
+      lowercaseCheckbox.checked = state.showLowercase;
+    }
+  }
+
+  function syncMusicTrackUI() {
+    if (musicTrackSelect) {
+      musicTrackSelect.value = state.musicTrack;
+    }
+    window.hermesAudio.setMusicTrack?.(state.musicTrack);
+  }
+
   function loadSettings() {
     try {
       const saved = JSON.parse(localStorage.getItem('hermes_settings_v1') || '{}');
@@ -297,8 +342,20 @@
         state.order = saved.order;
         orderSelect.value = saved.order;
       }
+      if (
+        typeof saved.musicTrack === 'string' &&
+        ['hidden-agenda', 'george-street-shuffle', 'fairytale-waltz'].includes(saved.musicTrack)
+      ) {
+        state.musicTrack = saved.musicTrack;
+      }
+      if (typeof saved.showLowercase === 'boolean') {
+        state.showLowercase = saved.showLowercase;
+      }
       if (typeof saved.fastMode === 'boolean') {
         state.fastMode = saved.fastMode;
+      }
+      if (typeof saved.calmMode === 'boolean') {
+        state.calmMode = saved.calmMode;
       }
       if (typeof saved.soundOn === 'boolean') {
         state.soundOn = saved.soundOn;
@@ -316,6 +373,7 @@
       }
       if (typeof saved.playerName === 'string' && saved.playerName.trim()) {
         state.playerName = saved.playerName.trim();
+        state.hasSavedPlayerName = true;
       }
       if (Number.isInteger(saved.bestStreak) && saved.bestStreak > 0) {
         state.bestStreak = saved.bestStreak;
@@ -325,6 +383,9 @@
       // Ignore storage errors in private/file contexts
     }
     syncFastModeUI();
+    syncCalmModeUI();
+    syncLowercaseUI();
+    syncMusicTrackUI();
     syncSoundUI();
     updateStreakUI();
   }
@@ -336,12 +397,15 @@
         JSON.stringify({
           mode: state.mode,
           order: state.order,
+          musicTrack: state.musicTrack,
+          showLowercase: state.showLowercase,
           fastMode: state.fastMode,
+          calmMode: state.calmMode,
           soundOn: state.soundOn,
           musicOn: state.musicOn,
           voiceOn: state.voiceOn,
           showHint: state.showHint,
-          playerName: state.playerName,
+          playerName: state.hasSavedPlayerName ? state.playerName : '',
           bestStreak: state.bestStreak
         })
       );
@@ -511,137 +575,137 @@
   }
 
   /**
-   * 8 wise-old-man scholastic streak voice lines (spoken every 3-5 correct answers)
+   * 8 short, warm Northern English antique-shopkeeper streak voice lines (spoken every 3-5 wins)
    */
   const STREAK_AFFIRMATIONS = [
     {
       usesName: true,
       format: ({ name, streakWord, nextPrompt }) =>
-        `Capital! That's ${streakWord} in a row, young ${name}! Now seek out ${nextPrompt}.`
+        `Cracking run, ${name}! ${streakWord} in a row! Now find ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, streakWord, actionVerb, nextPrompt }) =>
-        `Splendid scholarship, ${name}! ${streakWord} correct answers in a row! Can you ${actionVerb} ${nextPrompt}?`
+        `Top drawer, ${name}! ${streakWord} in a row! Can you ${actionVerb} ${nextPrompt}?`
     },
     {
       usesName: true,
       format: ({ name, streakWord, nextPrompt }) =>
-        `Top marks, ${name}! You have answered ${streakWord} in a row! Let us study ${nextPrompt}.`
+        `Put the kettle on, ${name}! ${streakWord} in a row! Next is ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, streakWord, actionVerb, nextPrompt }) =>
-        `Most impressive, my dear ${name}! That makes ${streakWord} in a row! Now ${actionVerb} ${nextPrompt}.`
+        `Proper brilliant, ${name}! That's ${streakWord} straight! Now ${actionVerb} ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, streakWord, nextPrompt }) =>
-        `Bravo, young scholar ${name}! ${streakWord} in a row without a single slip! What about ${nextPrompt}?`
+        `Star helper, ${name}! ${streakWord} in a row! Try ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, streakWord, nextPrompt }) =>
-        `Distinguished work, ${name}! ${streakWord} consecutive triumphs! Next on our page is ${nextPrompt}.`
+        `What a collection, ${name}! ${streakWord} treasures! Next up is ${nextPrompt}.`
     },
     {
       usesName: false,
       format: ({ streakWord, actionVerb, nextPrompt }) =>
-        `Exemplary! That is ${streakWord} in a row! Now shall we ${actionVerb} ${nextPrompt}?`
+        `Smashing work! ${streakWord} in a row! Can you ${actionVerb} ${nextPrompt}?`
     },
     {
       usesName: false,
       format: ({ streakWord, kind, shortPrompt }) =>
-        `By my inkwell, ${streakWord} in a row! The next ${kind} is ${shortPrompt}.`
+        `Champion effort! ${streakWord} straight! Next ${kind} is ${shortPrompt}.`
     }
   ];
 
   /**
-   * 16 wise-old-man scholastic post-answer voice affirmations
-   * (10 using the player's name placeholder "John", 6 without).
+   * 16 short, child-friendly Northern English antique-shopkeeper post-answer affirmations
+   * (10 using the player's name, 6 without).
    */
   const POST_ANSWER_AFFIRMATIONS = [
-    // --- 10 affirmations that use the player's name (placeholder: "John") ---
+    // --- 10 affirmations that use the player's name ---
     {
       usesName: true,
       format: ({ name, nextPrompt }) =>
-        `Splendid scholarship, ${name}! Now seek out ${nextPrompt}.`
+        `Cracking job, ${name}! Now let's find ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, nextPrompt }) =>
-        `Ah, wondrously done, ${name}! Can you spot ${nextPrompt}?`
+        `Ooh, what a treasure, ${name}! Can you spot ${nextPrompt}?`
     },
     {
       usesName: true,
       format: ({ name, actionVerb, nextPrompt }) =>
-        `Wise fingers indeed, ${name}! Can you ${actionVerb} ${nextPrompt}?`
+        `Proper brilliant, ${name}! Can you ${actionVerb} ${nextPrompt}?`
     },
     {
       usesName: true,
       format: ({ name, kind, shortPrompt }) =>
-        `Bravo, my dear ${name}! The next ${kind} is ${shortPrompt}.`
+        `Smashing typing, ${name}! Next ${kind} is ${shortPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, nextPrompt }) =>
-        `Aha, first-class work, ${name}! Let us study ${nextPrompt}.`
+        `Right good work, ${name}! Let's try ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, actionVerb, nextPrompt }) =>
-        `Clever young scholar, ${name}! Now ${actionVerb} ${nextPrompt}.`
+        `Clever clogs, ${name}! Now ${actionVerb} ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, nextPrompt }) =>
-        `Marvelous, ${name}! What say we examine ${nextPrompt}?`
+        `Lovely jubbly, ${name}! How about ${nextPrompt}?`
     },
     {
       usesName: true,
       format: ({ name, actionVerb, nextPrompt }) =>
-        `Quite the bright mind, ${name}! Can you ${actionVerb} ${nextPrompt}?`
+        `Champion, ${name}! Can you ${actionVerb} ${nextPrompt}?`
     },
     {
       usesName: true,
       format: ({ name, nextPrompt }) =>
-        `Distinguished work, ${name}! Next on our page is ${nextPrompt}.`
+        `Top drawer, ${name}! Next on the counter is ${nextPrompt}.`
     },
     {
       usesName: true,
       format: ({ name, actionVerb, nextPrompt }) =>
-        `Ho ho, top marks, ${name}! Now can you ${actionVerb} ${nextPrompt}?`
+        `Grand job, ${name}! Ready to ${actionVerb} ${nextPrompt}?`
     },
 
     // --- 6 affirmations without the player's name ---
     {
       usesName: false,
       format: ({ kind, shortPrompt }) =>
-        `Grand scholarship! The next ${kind} is ${shortPrompt}.`
+        `Spot on! The next ${kind} is ${shortPrompt}.`
     },
     {
       usesName: false,
-      format: ({ nextPrompt }) => `Spot on, young scholar! What about ${nextPrompt}?`
+      format: ({ nextPrompt }) => `A real gem! What about ${nextPrompt}?`
     },
     {
       usesName: false,
       format: ({ actionVerb, nextPrompt }) =>
-        `Exemplary! Now shall we ${actionVerb} ${nextPrompt}?`
+        `Grand work! Now let's ${actionVerb} ${nextPrompt}.`
     },
     {
       usesName: false,
       format: ({ kind, shortPrompt }) =>
-        `By my inkwell, well done! The next ${kind} is ${shortPrompt}.`
+        `Belting job! Next ${kind} is ${shortPrompt}.`
     },
     {
       usesName: false,
       format: ({ actionVerb, nextPrompt }) =>
-        `Most scholarly! Can you ${actionVerb} ${nextPrompt}?`
+        `Neat as a pin! Can you ${actionVerb} ${nextPrompt}?`
     },
     {
       usesName: false,
       format: ({ nextPrompt }) =>
-        `Ho ho, capital work! Let us turn the page to ${nextPrompt}.`
+        `Well spotted! Over to ${nextPrompt}.`
     }
   ];
 
@@ -719,19 +783,21 @@
       return `${spokenLetter(lastChar)}. ${item.word}!`;
     },
 
-    /** Wrong key */
-    oops(item, targetChar) {
+    /** Wrong key — teaches the key actually tapped when alphanumeric */
+    oops(item, targetChar, pressedChar = '') {
+      const cleaned = typeof pressedChar === 'string' ? pressedChar.trim() : '';
+      if (/^[a-zA-Z0-9]$/.test(cleaned)) {
+        return `Ooh, that's ${charLabel(cleaned.toUpperCase())}! Let's find ${charLabel(targetChar)}.`;
+      }
       return isMultiCharItem(item)
         ? `Oops! Try again, ${playerName()}. Find ${charLabel(targetChar)}.`
         : `Oops! Try again, ${playerName()}. Can you find ${charLabel(targetChar)}?`;
     },
 
-    /** Child taps the paper to hear the current instruction again */
+    /** Child taps the paper or Listen Again button to hear the current instruction again */
     repeat(item, targetChar) {
       if (isMultiCharItem(item)) {
-        return state.charIndex === 0
-          ? `Can you spell the word ${item.word}?`
-          : `Can you find ${charLabel(targetChar)}?`;
+        return `Spell ${item.word}! Can you find ${charLabel(targetChar)}?`;
       }
       return `Can you find ${charLabel(targetChar)}?`;
     }
@@ -740,7 +806,9 @@
   // Expose VoiceScript and playerName setter for testing and future username UI
   window.HERMES_VOICE_SCRIPT = VoiceScript;
   window.setHermesPlayerName = function setHermesPlayerName(name) {
-    state.playerName = typeof name === 'string' && name.trim() ? name.trim() : PLACEHOLDER_PLAYER_NAME;
+    const trimmed = typeof name === 'string' ? name.trim() : '';
+    state.playerName = trimmed || PLACEHOLDER_PLAYER_NAME;
+    state.hasSavedPlayerName = Boolean(trimmed);
     saveSettings();
     return state.playerName;
   };
@@ -1024,7 +1092,10 @@
   }
 
   function isMaxCombo() {
-    return state.correctCount >= FULL_COLOR_STAGE_COUNT;
+    return (
+      state.warmthCount >= FULL_COLOR_STAGE_COUNT ||
+      state.correctCount >= FULL_COLOR_STAGE_COUNT
+    );
   }
 
   function getWaveHandPose(side, now = 0) {
@@ -1599,6 +1670,32 @@
     }
   }
 
+  /** Render single letter/number glyph on paper (optionally as "D d" lowercase pair) */
+  function renderSinglePaperGlyph(item = state.currentItem) {
+    if (!item || isMultiCharItem(item)) return;
+    const isUpperLetter = /^[A-Z]$/.test(item.key);
+    const displayText =
+      state.showLowercase && isUpperLetter
+        ? `${item.key} ${item.key.toLowerCase()}`
+        : item.key;
+
+    promptTarget.textContent = displayText;
+    paperLetterText.textContent = displayText;
+    paperLetterShadow.textContent = displayText;
+
+    if (state.showLowercase && isUpperLetter) {
+      paperLetterText.setAttribute('font-size', '112');
+      paperLetterText.setAttribute('y', '134');
+      paperLetterShadow.setAttribute('font-size', '112');
+      paperLetterShadow.setAttribute('y', '140');
+    } else {
+      paperLetterText.setAttribute('font-size', '158');
+      paperLetterText.setAttribute('y', '144');
+      paperLetterShadow.setAttribute('font-size', '158');
+      paperLetterShadow.setAttribute('y', '150');
+    }
+  }
+
   /** Set up a crisp Black & White question prompt */
   function startNewPrompt({
     speakPrompt = false,
@@ -1650,9 +1747,7 @@
       paperWordSlots.innerHTML = '';
       paperSingleSvg.removeAttribute('hidden');
       paperSingleSvg.hidden = false;
-      promptTarget.textContent = item.key;
-      paperLetterText.textContent = item.key;
-      paperLetterShadow.textContent = item.key;
+      renderSinglePaperGlyph(item);
     }
 
     renderNumberCountBadges(item);
@@ -1694,13 +1789,14 @@
 
   /** Spawn festive confetti, stars, and musical notes */
   function spawnConfettiBurst(count = 34) {
-    for (let i = 0; i < count; i++) {
+    const finalCount = state.calmMode ? Math.min(8, Math.max(4, Math.round(count / 4))) : count;
+    for (let i = 0; i < finalCount; i++) {
       const el = document.createElement('span');
       el.className = 'confetti-piece';
       el.textContent = CONFETTI_GLYPHS[i % CONFETTI_GLYPHS.length];
       const color = CONFETTI_COLORS[i % CONFETTI_COLORS.length];
 
-      const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.35;
+      const angle = (Math.PI * 2 * i) / finalCount + (Math.random() - 0.5) * 0.35;
       const dist =
         120 + Math.random() * Math.min(window.innerWidth, window.innerHeight) * 0.45;
       const tx = Math.cos(angle) * dist;
@@ -1761,7 +1857,15 @@
     const item = state.currentItem;
     state.phase = 'celebrating';
     state.hintStage = 'bw';
+    state.warmthCount += 1;
     state.correctCount += 1;
+    state.celebrateStartedAt = performance.now();
+    const finishedAlphabet =
+      state.mode === 'letters' &&
+      state.order === 'sequential' &&
+      item.key === 'Z';
+    state.pendingAlphabetChampion = finishedAlphabet;
+
     if (state.correctCount > state.bestStreak) {
       if (state.hasResetStreak && state.bestStreak > 0) {
         state.isNewBestRun = true;
@@ -1781,7 +1885,7 @@
     if (isMultiCharItem(item)) {
       syncWordProgressUI(item.key.length - 1);
     } else {
-      promptTarget.textContent = item.key;
+      renderSinglePaperGlyph(item);
     }
 
     const activeSide = getHandSideForKey(item.key[item.key.length - 1]);
@@ -1824,25 +1928,31 @@
         ? 4150
         : 3750;
     state.celebrateTimer = setTimeout(() => {
-      startNewPrompt({ speakPrompt: true, animateFeed: true, afterSuccess: true });
+      if (finishedAlphabet) {
+        state.pendingAlphabetChampion = false;
+        showAlphabetChampionStep();
+      } else {
+        startNewPrompt({ speakPrompt: true, animateFeed: true, afterSuccess: true });
+      }
     }, holdMs);
   }
 
-  /** Handle Incorrect Answer -> Playful Buzz + Shake + Try Again Prompt! */
+  /** Handle Incorrect Answer -> Playful Buzz + Shake + 1-Slip Streak Grace + Cumulative Room Colour! */
   function triggerBuzz(pressedRaw) {
     clearTimeout(state.buzzTimer);
 
     state.phase = 'buzzing';
     state.wrongCountThisTurn += 1;
-    if (state.bestStreak > 0) {
-      state.hasResetStreak = true;
+    if (state.wrongCountThisTurn >= 2) {
+      if (state.bestStreak > 0) {
+        state.hasResetStreak = true;
+      }
+      state.correctCount = 0;
+      state.isNewBestRun = false;
+      state.pendingStreakSpeechCount = 0;
+      state.nextStreakMentionAt = randomStreakInterval();
+      updateStreakUI();
     }
-    state.correctCount = 0;
-    state.isNewBestRun = false;
-    state.pendingStreakSpeechCount = 0;
-    state.nextStreakMentionAt = randomStreakInterval();
-    updateBackgroundColorProgress();
-    updateStreakUI();
 
     const item = state.currentItem;
     const targetChar = getActiveTargetChar();
@@ -1857,7 +1967,7 @@
       ? 'Try again! Spell:'
       : 'Try again! Type:';
     if (!isMultiCharItem(item)) {
-      promptTarget.textContent = targetChar;
+      renderSinglePaperGlyph(item);
     }
 
     buzzFeedback.textContent = displayPressed
@@ -1872,7 +1982,7 @@
 
     updateKeyHighlights();
     window.hermesAudio.playBuzz();
-    window.hermesAudio.speak(VoiceScript.oops(item, targetChar), {
+    window.hermesAudio.speak(VoiceScript.oops(item, targetChar, pressedRaw), {
       mood: 'oops',
       fast: state.fastMode,
       delayMs: 120,
@@ -1932,7 +2042,7 @@
     if (
       (e.key === 'Enter' || e.key === ' ') &&
       active &&
-      active.closest('.top-hud, .settings-corner') &&
+      active.closest('.top-hud, .settings-corner, #paper-replay-btn, #shop-bell-btn') &&
       active.matches(':focus-visible')
     ) {
       return;
@@ -1954,6 +2064,18 @@
 
     state.hasInteracted = true;
     window.hermesAudio.unlock();
+
+    // Allow older kids to advance cleanly after 900ms of celebration via Space or Enter
+    if (
+      state.phase === 'celebrating' &&
+      !state.pendingAlphabetChampion &&
+      (e.key === ' ' || e.key === 'Enter') &&
+      performance.now() - state.celebrateStartedAt >= 900
+    ) {
+      clearTimeout(state.celebrateTimer);
+      startNewPrompt({ speakPrompt: true, animateFeed: true, afterSuccess: true });
+      return;
+    }
 
     // Ignore Enter/Backspace as silent non-buzz keys in case child taps Return out of habit
     if (e.key === 'Enter' || e.key === 'Backspace' || e.key === 'Delete') {
@@ -2092,6 +2214,28 @@
     startNewPrompt({ speakPrompt: true, animateFeed: true });
   });
 
+  if (musicTrackSelect) {
+    musicTrackSelect.addEventListener('change', () => {
+      state.hasInteracted = true;
+      state.musicTrack = musicTrackSelect.value;
+      syncMusicTrackUI();
+      if (state.soundOn && state.musicOn) {
+        window.hermesAudio.unlock();
+      }
+      saveSettings();
+    });
+  }
+
+  if (lowercaseCheckbox) {
+    lowercaseCheckbox.addEventListener('change', () => {
+      state.showLowercase = lowercaseCheckbox.checked;
+      saveSettings();
+      if (state.currentItem && !isMultiCharItem(state.currentItem)) {
+        renderSinglePaperGlyph(state.currentItem);
+      }
+    });
+  }
+
   if (fastModeCheckbox) {
     fastModeCheckbox.addEventListener('change', () => {
       state.hasInteracted = true;
@@ -2100,8 +2244,21 @@
       saveSettings();
       if (state.fastMode && state.phase === 'celebrating') {
         clearTimeout(state.celebrateTimer);
-        startNewPrompt({ speakPrompt: true, animateFeed: true });
+        if (state.pendingAlphabetChampion) {
+          state.pendingAlphabetChampion = false;
+          showAlphabetChampionStep();
+        } else {
+          startNewPrompt({ speakPrompt: true, animateFeed: true, afterSuccess: true });
+        }
       }
+    });
+  }
+
+  if (calmModeCheckbox) {
+    calmModeCheckbox.addEventListener('change', () => {
+      state.calmMode = calmModeCheckbox.checked;
+      syncCalmModeUI();
+      saveSettings();
     });
   }
 
@@ -2151,8 +2308,7 @@
     });
   }
 
-  // Clicking the paper reads the target prompt aloud for pre-readers!
-  paperSheet.addEventListener('click', () => {
+  function replayCurrentPrompt() {
     state.hasInteracted = true;
     window.hermesAudio.unlock();
     if (state.currentItem && state.phase !== 'celebrating') {
@@ -2164,24 +2320,79 @@
         fast: state.fastMode
       });
     }
-  });
+  }
+
+  // Clicking the paper or its Listen Again badge reads the full prompt & target aloud
+  paperSheet.addEventListener('click', replayCurrentPrompt);
+
+  if (paperReplayBtn) {
+    paperReplayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (e.detail > 0) paperReplayBtn.blur();
+      replayCurrentPrompt();
+    });
+  }
+
+  function ringCounterBell() {
+    state.hasInteracted = true;
+    window.hermesAudio.unlock();
+    window.hermesAudio.playShopBell?.();
+    if (counterBellGroup) {
+      counterBellGroup.classList.remove('is-ringing');
+      void counterBellGroup.getBoundingClientRect();
+      counterBellGroup.classList.add('is-ringing');
+    }
+  }
+
+  if (shopBellBtn) {
+    shopBellBtn.addEventListener('click', (e) => {
+      if (e.detail > 0) shopBellBtn.blur();
+      ringCounterBell();
+    });
+  }
 
   /* =========================================================
-     STARTUP PLAYER NAME PROMPT
+     VOICE ENGINE WARMUP STATUS PILL
+     ========================================================= */
+  let warmupShowTimer = 0;
+
+  function syncVoiceWarmupPill(status) {
+    if (!voiceWarmupPill) return;
+    clearTimeout(warmupShowTimer);
+    if (status === 'loading') {
+      warmupShowTimer = setTimeout(() => {
+        if (window.hermesPiperTTS?.status === 'loading') {
+          voiceWarmupPill.hidden = false;
+        }
+      }, 400);
+    } else {
+      voiceWarmupPill.hidden = true;
+    }
+  }
+
+  window.addEventListener('hermes-tts-status', (e) => {
+    syncVoiceWarmupPill(e.detail?.status);
+  });
+  if (window.hermesPiperTTS?.status) {
+    syncVoiceWarmupPill(window.hermesPiperTTS.status);
+  }
+
+  /* =========================================================
+     STARTUP WELCOME BELL, NAME PROMPT, ACTIVITY PICKER & CHAMPION MODAL
      ========================================================= */
   let hasSpokenInitialGreeting = false;
   let hasRetriedGreetingOnGesture = false;
 
+  const NEW_SHOP_WELCOME =
+    'Well hello there! Welcome to my little antique shop! I am Hermes, the curious old typewriter on the counter. What is your name?';
+
   function speakInitialGreeting() {
-    window.hermesAudio.speak(
-      'Well hello there, young scholar! I am Hermes the wise old typewriter. Pray tell, what is your name?',
-      {
-        mood: 'prompt',
-        onStart: () => {
-          hasSpokenInitialGreeting = true;
-        }
+    window.hermesAudio.speak(NEW_SHOP_WELCOME, {
+      mood: 'prompt',
+      onStart: () => {
+        hasSpokenInitialGreeting = true;
       }
-    );
+    });
   }
 
   function maybeSpeakGreetingOnFirstGesture() {
@@ -2195,9 +2406,41 @@
     }
   }
 
-  function activityQuestionSpeech(name) {
+  function activityQuestionSpeech(name, { returning = false } = {}) {
     const who = name || playerName();
-    return `Splendid, ${who}! What would you like to work on today? The alphabet in order, random letters, letters and numbers, three letter words, four letter words, five letter words, or all available words?`;
+    if (returning) {
+      return `Welcome back to the shop, ${who}! What would you like to work on today?`;
+    }
+    return `Lovely to meet you, ${who}! What would you like to work on today? The alphabet in order, random letters, letters and numbers, three letter words, four letter words, five letter words, or all available words?`;
+  }
+
+  function hideAllModalSteps() {
+    if (welcomeBellStep) welcomeBellStep.hidden = true;
+    if (nameEntryStep) nameEntryStep.hidden = true;
+    if (nameConfirmStep) nameConfirmStep.hidden = true;
+    if (activityPickerStep) activityPickerStep.hidden = true;
+    if (alphabetChampionStep) alphabetChampionStep.hidden = true;
+  }
+
+  function showWelcomeBellStep() {
+    state.namePromptPhase = 'welcome';
+    namePromptDialog?.classList.remove('is-activity-step');
+    namePromptDialog?.setAttribute('aria-labelledby', 'welcome-bell-title');
+    hideAllModalSteps();
+    if (welcomeBellStep) welcomeBellStep.hidden = false;
+    enterShopBtn?.focus();
+  }
+
+  function enterShopFromBell() {
+    if (state.namePromptPhase !== 'welcome') return;
+    state.hasInteracted = true;
+    window.hermesAudio.unlock();
+    window.hermesAudio.playShopBell?.();
+    setTimeout(() => {
+      if (state.namePromptPhase === 'welcome') {
+        showNameEntryStep({ speakGreeting: true });
+      }
+    }, 280);
   }
 
   function showNameEntryStep({ speakGreeting = false } = {}) {
@@ -2205,8 +2448,7 @@
     state.pendingPlayerName = '';
     namePromptDialog?.classList.remove('is-activity-step');
     namePromptDialog?.setAttribute('aria-labelledby', 'name-prompt-title');
-    if (nameConfirmStep) nameConfirmStep.hidden = true;
-    if (activityPickerStep) activityPickerStep.hidden = true;
+    hideAllModalSteps();
     if (nameEntryStep) nameEntryStep.hidden = false;
     if (nameEntryError) nameEntryError.hidden = true;
     if (playerNameInput) {
@@ -2225,8 +2467,7 @@
     state.pendingPlayerName = name;
     namePromptDialog?.classList.remove('is-activity-step');
     namePromptDialog?.setAttribute('aria-labelledby', 'name-confirm-title');
-    if (nameEntryStep) nameEntryStep.hidden = true;
-    if (activityPickerStep) activityPickerStep.hidden = true;
+    hideAllModalSteps();
     if (nameConfirmStep) nameConfirmStep.hidden = false;
     if (nameConfirmValue) nameConfirmValue.textContent = name;
     nameYesBtn?.focus();
@@ -2237,24 +2478,56 @@
     if (!state.currentItem) {
       window.hermesAudio.preload?.(activityQuestionSpeech(name));
     } else {
-      window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${name}!`, {
+      window.hermesAudio.preload?.(`Lovely to meet you, ${name}!`, {
         fast: state.fastMode
       });
     }
   }
 
-  function showActivityPickerStep() {
+  function showActivityPickerStep({ returning = false } = {}) {
     state.namePromptPhase = 'activity';
     namePromptDialog?.classList.add('is-activity-step');
     namePromptDialog?.setAttribute('aria-labelledby', 'activity-picker-title');
-    if (nameEntryStep) nameEntryStep.hidden = true;
-    if (nameConfirmStep) nameConfirmStep.hidden = true;
+    hideAllModalSteps();
     if (activityPickerStep) activityPickerStep.hidden = false;
+    if (activityTitlePrefix) {
+      activityTitlePrefix.textContent = returning
+        ? 'Welcome back,'
+        : 'What would you like to work on,';
+    }
     if (activityPlayerName) activityPlayerName.textContent = playerName();
+    if (activityTitleSuffix) {
+      activityTitleSuffix.textContent = returning ? '!' : '?';
+    }
+    if (switchPlayerBtn) {
+      switchPlayerBtn.hidden = !returning;
+    }
+    if (switchPlayerName) {
+      switchPlayerName.textContent = playerName();
+    }
     activityOptionsGrid?.querySelector('.activity-option-btn')?.focus();
-    window.hermesAudio.speak(activityQuestionSpeech(playerName()), {
+    window.hermesAudio.speak(activityQuestionSpeech(playerName(), { returning }), {
       mood: 'prompt'
     });
+  }
+
+  function showAlphabetChampionStep() {
+    state.namePromptPhase = 'champion';
+    namePromptDialog?.classList.remove('is-activity-step');
+    namePromptDialog?.setAttribute('aria-labelledby', 'alphabet-champion-title');
+    hideAllModalSteps();
+    if (alphabetChampionStep) alphabetChampionStep.hidden = false;
+    if (championPlayerName) championPlayerName.textContent = playerName();
+    if (namePromptDialog && !namePromptDialog.open) {
+      namePromptDialog.showModal?.();
+    }
+    spawnConfettiBurst(52);
+    window.hermesAudio.playAlphabetFanfare?.();
+    window.hermesAudio.speak(
+      `Hooray, ${playerName()}! You typed the whole alphabet from A to Z! Proper brilliant!`,
+      { mood: 'cheer', fast: state.fastMode, delayMs: 220 }
+    );
+    championAgainBtn?.focus();
   }
 
   function selectStartupActivity(activityId) {
@@ -2297,7 +2570,7 @@
   }
 
   function updateBackgroundColorProgress() {
-    const stage = Math.min(state.correctCount, FULL_COLOR_STAGE_COUNT);
+    const stage = Math.min(state.warmthCount, FULL_COLOR_STAGE_COUNT);
     const ratio = stage / FULL_COLOR_STAGE_COUNT;
     const pct = Math.round(ratio * 1000) / 10;
     const excitement =
@@ -2326,12 +2599,12 @@
       state.namePromptPhase = 'done';
       namePromptDialog?.classList.remove('is-activity-step');
       namePromptDialog?.close();
-      window.hermesAudio.speak(`Ah, splendid! Welcome, ${playerName()}!`, {
+      window.hermesAudio.speak(`Lovely to meet you, ${playerName()}!`, {
         mood: 'cheer',
         fast: state.fastMode
       });
     } else if (activityPickerStep) {
-      showActivityPickerStep();
+      showActivityPickerStep({ returning: false });
     } else {
       state.namePromptPhase = 'done';
       namePromptDialog?.close();
@@ -2358,7 +2631,29 @@
     if (!namePromptDialog.open) {
       namePromptDialog.showModal();
     }
-    showNameEntryStep({ speakGreeting: !isChange });
+    if (isChange) {
+      showNameEntryStep({ speakGreeting: false });
+    } else if (state.hasSavedPlayerName) {
+      showActivityPickerStep({ returning: true });
+    } else if (welcomeBellStep) {
+      showWelcomeBellStep();
+    } else {
+      showNameEntryStep({ speakGreeting: true });
+    }
+  }
+
+  if (changeActivityBtn) {
+    changeActivityBtn.addEventListener('click', () => {
+      state.hasInteracted = true;
+      window.hermesAudio.unlock();
+      window.hermesAudio.playClack();
+      optionsPopover.hidePopover?.();
+      optionsBtn?.blur();
+      if (namePromptDialog && !namePromptDialog.open) {
+        namePromptDialog.showModal();
+      }
+      showActivityPickerStep({ returning: true });
+    });
   }
 
   if (changeNameBtn) {
@@ -2372,8 +2667,42 @@
     });
   }
 
+  if (enterShopBtn) {
+    enterShopBtn.addEventListener('click', enterShopFromBell);
+  }
+
+  if (switchPlayerBtn) {
+    switchPlayerBtn.addEventListener('click', () => {
+      state.hasInteracted = true;
+      window.hermesAudio.unlock();
+      window.hermesAudio.playClack();
+      showNameEntryStep({ speakGreeting: false });
+    });
+  }
+
+  if (championAgainBtn) {
+    championAgainBtn.addEventListener('click', () => {
+      state.hasInteracted = true;
+      window.hermesAudio.unlock();
+      window.hermesAudio.playClack();
+      state.seqIndex = 0;
+      state.namePromptPhase = 'done';
+      namePromptDialog?.close();
+      startNewPrompt({ speakPrompt: true, animateFeed: true });
+    });
+  }
+
+  if (championPickBtn) {
+    championPickBtn.addEventListener('click', () => {
+      state.hasInteracted = true;
+      window.hermesAudio.unlock();
+      window.hermesAudio.playClack();
+      showActivityPickerStep({ returning: true });
+    });
+  }
+
   if (namePromptDialog) {
-    // Keep the startup name prompt open until confirmed via Y/Yes; allow Esc when changing name mid-game
+    // Keep the startup dialog open until complete; allow Esc when opened mid-game
     namePromptDialog.addEventListener('cancel', (e) => {
       if (!state.currentItem) {
         e.preventDefault();
@@ -2384,7 +2713,13 @@
 
     namePromptDialog.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      if (state.namePromptPhase === 'confirm') {
+      if (state.namePromptPhase === 'welcome') {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          enterShopFromBell();
+        }
+      } else if (state.namePromptPhase === 'confirm') {
         const key = e.key.toLowerCase();
         if (key === 'y') {
           e.preventDefault();
@@ -2402,6 +2737,10 @@
           e.stopPropagation();
           selectStartupActivity(ACTIVITY_SHORTCUT_IDS[idx]);
         }
+      } else if (state.namePromptPhase === 'champion' && e.key === 'Enter') {
+        e.preventDefault();
+        e.stopPropagation();
+        championAgainBtn?.click();
       }
     });
   }
@@ -2452,7 +2791,7 @@
           `${trimmed}? Is that right? Press Y for Yes or N for No`
         );
         if (state.currentItem) {
-          window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${trimmed}!`, {
+          window.hermesAudio.preload?.(`Lovely to meet you, ${trimmed}!`, {
             fast: state.fastMode
           });
         } else {
