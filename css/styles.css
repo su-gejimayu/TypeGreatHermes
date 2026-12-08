@@ -1751,20 +1751,11 @@
     fill: color-mix(in oklab, #b3b1a8, var(--hermes-brass) var(--bg-color-pct, 0%));
     transition: fill 0.32s ease;
   }
-  .tw-cap-tweed {
-    fill: color-mix(in oklab, #9a9890, #8b6944 var(--bg-color-pct, 0%));
-    transition: fill 0.32s ease;
-  }
-  .tw-cap-brim {
-    fill: color-mix(in oklab, #6b6a64, #5e4328 var(--bg-color-pct, 0%));
-    transition: fill 0.32s ease;
-  }
   .tw-bowtie-fabric {
     fill: color-mix(in oklab, #6d6d68, #b83242 var(--bg-color-pct, 0%));
     transition: fill 0.32s ease;
   }
-  .tw-bowtie,
-  .tw-flatcap {
+  .tw-bowtie {
     transform-box: fill-box;
     transform-origin: center;
     transition: transform 0.22s ease;
@@ -2322,12 +2313,6 @@
     & .tw-brass {
       fill: #e2b455;
     }
-    & .tw-cap-tweed {
-      fill: #987148;
-    }
-    & .tw-cap-brim {
-      fill: #66482b;
-    }
     & .tw-bowtie-fabric {
       fill: #c93748;
     }
@@ -2439,7 +2424,6 @@
     }
 
     & .tw-bowtie,
-    & .tw-flatcap,
     & .tw-brows {
       transform-box: fill-box;
       transform-origin: center;
@@ -2459,7 +2443,6 @@
     @media (prefers-reduced-motion: reduce) {
       & .hermes-face,
       & .tw-bowtie,
-      & .tw-flatcap,
       & .tw-brows,
       & .glove-left:not(.is-animating),
       & .glove-right:not(.is-animating) {
@@ -2481,7 +2464,6 @@
     & .mote-c,
     & .hermes-face,
     & .tw-bowtie,
-    & .tw-flatcap,
     & .tw-brows,
     & .arms-celebrating,
     & .scene-rig {
