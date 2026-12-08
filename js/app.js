@@ -145,6 +145,8 @@
 
   const soundBtn = document.getElementById('sound-toggle-btn');
   const musicBtn = document.getElementById('music-toggle-btn');
+  const voiceBtn = document.getElementById('voice-toggle-btn');
+  const fastModeBtn = document.getElementById('fast-mode-btn');
   const fullscreenBtn = document.getElementById('fullscreen-btn');
   const streakPill = document.getElementById('streak-pill');
   const streakCountEl = document.getElementById('streak-count');
@@ -152,14 +154,9 @@
   const bestStreakCountEl = document.getElementById('best-streak-count');
   const optionsBtn = document.getElementById('options-btn');
   const optionsPopover = document.getElementById('parent-options');
-  const modeSelect = document.getElementById('mode-select');
-  const orderSelect = document.getElementById('order-select');
   const musicTrackSelect = document.getElementById('music-track-select');
   const lowercaseCheckbox = document.getElementById('lowercase-checkbox');
-  const fastModeCheckbox = document.getElementById('fast-mode-checkbox');
   const calmModeCheckbox = document.getElementById('calm-mode-checkbox');
-  const musicCheckbox = document.getElementById('music-checkbox');
-  const voiceCheckbox = document.getElementById('voice-checkbox');
   const hintCheckbox = document.getElementById('hint-checkbox');
   const changeActivityBtn = document.getElementById('change-activity-btn');
   const skipBtn = document.getElementById('skip-letter-btn');
@@ -302,8 +299,8 @@
 
   function syncFastModeUI() {
     body.classList.toggle('is-fast-mode', state.fastMode);
-    if (fastModeCheckbox) {
-      fastModeCheckbox.checked = state.fastMode;
+    if (fastModeBtn) {
+      fastModeBtn.setAttribute('aria-pressed', String(state.fastMode));
     }
   }
 
@@ -332,11 +329,6 @@
       const saved = JSON.parse(localStorage.getItem('hermes_settings_v1') || '{}');
       if (saved.mode && VALID_MODES.includes(saved.mode)) {
         state.mode = saved.mode;
-        modeSelect.value = saved.mode;
-      }
-      if (saved.order && ['shuffle', 'sequential'].includes(saved.order)) {
-        state.order = saved.order;
-        orderSelect.value = saved.order;
       }
       if (
         typeof saved.musicTrack === 'string' &&
@@ -361,7 +353,6 @@
       }
       if (typeof saved.voiceOn === 'boolean') {
         state.voiceOn = saved.voiceOn;
-        voiceCheckbox.checked = saved.voiceOn;
       }
       if (typeof saved.showHint === 'boolean') {
         state.showHint = saved.showHint;
@@ -378,6 +369,7 @@
     } catch (_) {
       // Ignore storage errors in private/file contexts
     }
+    state.order = state.mode === 'letters' ? 'sequential' : 'shuffle';
     syncFastModeUI();
     syncCalmModeUI();
     syncLowercaseUI();
@@ -418,8 +410,8 @@
     if (musicBtn) {
       musicBtn.setAttribute('aria-pressed', String(state.musicOn));
     }
-    if (musicCheckbox) {
-      musicCheckbox.checked = state.musicOn;
+    if (voiceBtn) {
+      voiceBtn.setAttribute('aria-pressed', String(state.voiceOn));
     }
   }
 
@@ -2139,6 +2131,40 @@
     });
   }
 
+  if (voiceBtn) {
+    voiceBtn.addEventListener('click', (e) => {
+      if (e.detail > 0) voiceBtn.blur();
+      state.hasInteracted = true;
+      state.voiceOn = !state.voiceOn;
+      syncSoundUI();
+      if (state.soundOn && state.voiceOn) {
+        window.hermesAudio.unlock();
+      }
+      saveSettings();
+    });
+  }
+
+  if (fastModeBtn) {
+    fastModeBtn.addEventListener('click', (e) => {
+      if (e.detail > 0) fastModeBtn.blur();
+      state.hasInteracted = true;
+      state.fastMode = !state.fastMode;
+      window.hermesAudio.unlock();
+      window.hermesAudio.playClack();
+      syncFastModeUI();
+      saveSettings();
+      if (state.fastMode && state.phase === 'celebrating') {
+        clearTimeout(state.celebrateTimer);
+        if (state.pendingAlphabetChampion) {
+          state.pendingAlphabetChampion = false;
+          showAlphabetChampionStep();
+        } else {
+          startNewPrompt({ speakPrompt: true, animateFeed: true, afterSuccess: true });
+        }
+      }
+    });
+  }
+
   // Unlock Web Audio & start gentle thinking music on first pointer interaction anywhere
   window.addEventListener(
     'pointerdown',
@@ -2146,7 +2172,7 @@
       if (
         e.target &&
         e.target.closest &&
-        e.target.closest('#sound-toggle-btn, #music-toggle-btn')
+        e.target.closest('#sound-toggle-btn, #music-toggle-btn, #voice-toggle-btn')
       ) {
         return;
       }
@@ -2159,25 +2185,7 @@
     { passive: true }
   );
 
-  // Parent Settings Listeners
-  modeSelect.addEventListener('change', () => {
-    state.mode = modeSelect.value;
-    state.deck = [];
-    state.seqIndex = 0;
-    state.isInitialLoad = false;
-    saveSettings();
-    startNewPrompt({ speakPrompt: true, animateFeed: true });
-  });
-
-  orderSelect.addEventListener('change', () => {
-    state.order = orderSelect.value;
-    state.deck = [];
-    state.seqIndex = 0;
-    state.isInitialLoad = false;
-    saveSettings();
-    startNewPrompt({ speakPrompt: true, animateFeed: true });
-  });
-
+  // Settings Popover Listeners
   if (musicTrackSelect) {
     musicTrackSelect.addEventListener('change', () => {
       state.hasInteracted = true;
@@ -2200,24 +2208,6 @@
     });
   }
 
-  if (fastModeCheckbox) {
-    fastModeCheckbox.addEventListener('change', () => {
-      state.hasInteracted = true;
-      state.fastMode = fastModeCheckbox.checked;
-      syncFastModeUI();
-      saveSettings();
-      if (state.fastMode && state.phase === 'celebrating') {
-        clearTimeout(state.celebrateTimer);
-        if (state.pendingAlphabetChampion) {
-          state.pendingAlphabetChampion = false;
-          showAlphabetChampionStep();
-        } else {
-          startNewPrompt({ speakPrompt: true, animateFeed: true, afterSuccess: true });
-        }
-      }
-    });
-  }
-
   if (calmModeCheckbox) {
     calmModeCheckbox.addEventListener('change', () => {
       state.calmMode = calmModeCheckbox.checked;
@@ -2225,24 +2215,6 @@
       saveSettings();
     });
   }
-
-  if (musicCheckbox) {
-    musicCheckbox.addEventListener('change', () => {
-      state.hasInteracted = true;
-      state.musicOn = musicCheckbox.checked;
-      syncSoundUI();
-      if (state.soundOn && state.musicOn) {
-        window.hermesAudio.unlock();
-      }
-      saveSettings();
-    });
-  }
-
-  voiceCheckbox.addEventListener('change', () => {
-    state.voiceOn = voiceCheckbox.checked;
-    syncSoundUI();
-    saveSettings();
-  });
 
   hintCheckbox.addEventListener('change', () => {
     state.showHint = hintCheckbox.checked;
@@ -2506,8 +2478,6 @@
     state.deck = [];
     state.seqIndex = 0;
     state.isInitialLoad = false;
-    if (modeSelect) modeSelect.value = state.mode;
-    if (orderSelect) orderSelect.value = state.order;
     saveSettings();
 
     state.namePromptPhase = 'done';
@@ -2607,11 +2577,12 @@
   }
 
   if (changeActivityBtn) {
-    changeActivityBtn.addEventListener('click', () => {
+    changeActivityBtn.addEventListener('click', (e) => {
+      if (e.detail > 0) changeActivityBtn.blur();
       state.hasInteracted = true;
       window.hermesAudio.unlock();
       window.hermesAudio.playClack();
-      optionsPopover.hidePopover?.();
+      optionsPopover?.hidePopover?.();
       optionsBtn?.blur();
       if (namePromptDialog && !namePromptDialog.open) {
         namePromptDialog.showModal();

@@ -382,12 +382,27 @@
     }
   }
 
-  /* Bottom-right corner Settings button */
+  /* Bottom-right corner Change Activity + Settings buttons */
   .settings-corner {
     position: fixed;
     inset-block-end: clamp(0.6rem, 1.4dvh, 1.1rem);
     inset-inline-end: clamp(0.65rem, 1.8dvw, 1.4rem);
     z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+  }
+
+  .activity-corner-btn {
+    background: color-mix(
+      in oklab,
+      #e2ece7,
+      var(--hermes-mint-light) var(--bg-color-pct, 0%)
+    );
+
+    &:hover:not(:disabled) {
+      background: #c6f7e8;
+    }
   }
 
   .settings-btn {
@@ -459,13 +474,17 @@
 
   .icon-sound-off,
   .icon-music-off,
+  .icon-voice-off,
   .icon-fs-exit {
     display: none;
   }
 
-  #sound-toggle-btn[aria-pressed='false'] {
+  #sound-toggle-btn[aria-pressed='false'],
+  #voice-toggle-btn[aria-pressed='false'] {
     background: #ffe3e3;
+  }
 
+  #sound-toggle-btn[aria-pressed='false'] {
     & .icon-sound-on {
       display: none;
     }
@@ -483,6 +502,20 @@
     & .icon-music-off {
       display: block;
     }
+  }
+
+  #voice-toggle-btn[aria-pressed='false'] {
+    & .icon-voice-on {
+      display: none;
+    }
+    & .icon-voice-off {
+      display: block;
+    }
+  }
+
+  .hud-left .fast-mode-btn[aria-pressed='true'] {
+    background: #ffe066;
+    opacity: 1;
   }
 
   body.is-fullscreen {
@@ -644,7 +677,7 @@
 
   .options-title {
     font-size: 1.25rem;
-    margin-block-end: 0.8rem;
+    margin-block-end: 0.75rem;
     padding-block-end: 0.4rem;
     border-block-end: 2px dashed rgb(24 24 24 / 0.2);
   }
@@ -656,12 +689,26 @@
     margin-block-end: 0.75rem;
   }
 
+  .options-toggles {
+    display: flex;
+    flex-direction: column;
+    margin-block-end: 0.85rem;
+    padding: 0.1rem 0.72rem;
+    border: 2.5px solid rgb(24 24 24 / 0.22);
+    border-radius: 0.75rem;
+    background: #fffcf3;
+
+    & .options-row:not(:last-child) {
+      border-block-end: 1.5px dashed rgb(24 24 24 / 0.14);
+    }
+  }
+
   .options-row {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
     gap: 0.65rem;
-    margin-block-end: 0.15rem;
+    margin-block-end: 0;
 
     & .options-label {
       display: inline-flex;
@@ -669,6 +716,18 @@
       flex: 1;
       min-block-size: 44px;
       cursor: pointer;
+    }
+  }
+
+  .options-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+
+    & button {
+      font-size: 0.92rem;
+      padding: 0.55rem 0.5rem;
+      white-space: nowrap;
     }
   }
 
@@ -971,9 +1030,7 @@
   }
 
   .switch-player-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: inline-block;
     margin-block-start: -0.35rem;
     margin-block-end: 0.9rem;
     padding: 0.28rem 0.78rem;
