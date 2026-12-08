@@ -248,19 +248,6 @@
           <path d="M15.5 15.5l6 6M21.5 15.5l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
         </svg>
       </button>
-
-      <button
-        type="button"
-        id="options-btn"
-        class="icon-btn"
-        popovertarget="parent-options"
-        aria-label="Parent options"
-      >
-        <svg class="icon-svg" aria-hidden="true" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/>
-          <path d="M12 2.8v2.4M12 18.8v2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M2.8 12h2.4M18.8 12h2.4M4.9 19.1l1.7-1.7M17.4 6.6l1.7-1.7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
-        </svg>
-      </button>
     </div>
 
     <div class="prompt-banner">
@@ -304,9 +291,31 @@
     </div>
   </header>
 
-  <!-- Native light-dismiss Parent Settings Popover -->
+  <!-- BOTTOM-RIGHT SETTINGS CORNER -->
+  <div class="settings-corner">
+    <button
+      type="button"
+      id="options-btn"
+      class="settings-btn"
+      popovertarget="parent-options"
+    >
+      <svg class="icon-svg" aria-hidden="true" viewBox="0 0 24 24">
+        <path
+          d="M10.3 2.6h3.4l.6 2.3a7.6 7.6 0 0 1 1.9.8l2-1.2 2.4 2.4-1.2 2a7.6 7.6 0 0 1 .8 1.9l2.2.6v3.4l-2.2.6a7.6 7.6 0 0 1-.8 1.9l1.2 2-2.4 2.4-2-1.2a7.6 7.6 0 0 1-1.9.8l-.6 2.2h-3.4l-.6-2.2a7.6 7.6 0 0 1-1.9-.8l-2 1.2-2.4-2.4 1.2-2a7.6 7.6 0 0 1-.8-1.9l-2.2-.6v-3.4l2.2-.6a7.6 7.6 0 0 1 .8-1.9l-1.2-2 2.4-2.4 2 1.2a7.6 7.6 0 0 1 1.9-.8z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="2"/>
+      </svg>
+      <span class="settings-btn-label">Settings</span>
+    </button>
+  </div>
+
+  <!-- Native light-dismiss Settings Popover -->
   <div id="parent-options" class="options-popover" popover="auto">
-    <h2 class="options-title">Parent Options</h2>
+    <h2 class="options-title">Settings</h2>
     <div class="options-group">
       <label class="options-label" for="mode-select">Practice Mode</label>
       <select id="mode-select" class="options-select">
@@ -349,10 +358,10 @@
     </button>
     <div class="options-credits">
       Voice powered by
-      <a href="https://github.com/pithings/voipi" target="_blank" rel="noopener">VoiPi</a>
-      (MIT),
-      <a href="https://huggingface.co/KittenML/kitten-tts-nano-0.8-int8" target="_blank" rel="noopener">KittenTTS</a>
-      (Apache 2.0),
+      <a href="https://github.com/rhasspy/piper" target="_blank" rel="noopener">Piper TTS</a>
+      (MIT) using
+      <a href="https://huggingface.co/rhasspy/piper-voices" target="_blank" rel="noopener">Northern English Male</a>
+      (OpenSLR 83, CC-BY-SA 4.0),
       <a href="https://github.com/microsoft/onnxruntime" target="_blank" rel="noopener">ONNX Runtime Web</a>
       (MIT), and
       <a href="https://github.com/xenova/phonemizer.js" target="_blank" rel="noopener">Phonemizer.js</a>
@@ -913,7 +922,7 @@
 
   <script defer src="js/words.js"></script>
   <script defer src="js/illustrations.js"></script>
-  <script defer src="js/voipi-tts.js"></script>
+  <script defer src="js/piper-tts.js"></script>
   <script defer src="js/audio.js"></script>
   <script defer src="js/app.js"></script>
 </body>

@@ -1897,12 +1897,12 @@
     // Do not intercept keys while parent options popover is open
     if (optionsPopover.matches(':popover-open')) return;
 
-    // Allow keyboard Tab users to activate focused HUD buttons via Enter
+    // Allow keyboard Tab users to activate focused HUD / Settings buttons via Enter
     const active = document.activeElement;
     if (
       (e.key === 'Enter' || e.key === ' ') &&
       active &&
-      active.closest('.top-hud') &&
+      active.closest('.top-hud, .settings-corner') &&
       active.matches(':focus-visible')
     ) {
       return;
@@ -2200,10 +2200,12 @@
           ? null
           : `Hi ${name}! Can you find the letter d?`;
       if (openingLine) {
-        window.hermesAudio.preload?.(openingLine);
+        window.hermesAudio.preload?.(openingLine, { fast: state.fastMode });
       }
     } else if (state.currentItem) {
-      window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${name}!`);
+      window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${name}!`, {
+        fast: state.fastMode
+      });
     }
   }
 
@@ -2356,15 +2358,18 @@
       if (!trimmed) return;
       namePreloadTimer = setTimeout(() => {
         window.hermesAudio.preload?.(
-          `${trimmed}? Is that right? Press Y for Yes or N for No`
+          `${trimmed}? Is that right? Press Y for Yes or N for No`,
+          { fast: state.fastMode }
         );
         if (state.currentItem) {
-          window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${trimmed}!`);
+          window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${trimmed}!`, {
+            fast: state.fastMode
+          });
         } else if (state.mode === 'letters' && !state.hasGreeted) {
           const openingLine = state.deck?.[0]
             ? VoiceScript.opening(state.deck[0], trimmed)
             : `Hi ${trimmed}! Can you find the letter d?`;
-          window.hermesAudio.preload?.(openingLine);
+          window.hermesAudio.preload?.(openingLine, { fast: state.fastMode });
         }
       }, 200);
     });

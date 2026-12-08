@@ -1,68 +1,61 @@
 # Third-Party Notices & Voice Engine Attributions
 
 Type Great Hermes is distributed under the GNU General Public License v3.0 (see `LICENSE`).
-To deliver a consistent, offline-capable character voice across desktop and mobile browsers without relying on inconsistent OS text-to-speech voices, this repository packages a local neural TTS pipeline adapted from **VoiPi** and **KittenTTS**, executed client-side via **ONNX Runtime Web** and **Phonemizer.js / eSpeak NG**.
+To deliver a consistent, offline-capable character voice across desktop and mobile browsers without relying on inconsistent OS text-to-speech voices, this repository packages a local neural TTS pipeline built around **Piper TTS** (`en_GB-northern_english_male-medium`), executed client-side via **ONNX Runtime Web** and **Phonemizer.js / eSpeak NG**.
 
 ---
 
 ## Component Inventory & Modification Notices
 
-### 1. VoiPi (KittenTTS Provider Pipeline)
-- **Upstream Project:** `pithings/voipi` (version `0.0.12` / `main` branch `src/providers/kitten-tts.ts`)
-- **Repository:** https://github.com/pithings/voipi
-- **Copyright:** Copyright (c) Pooya Parsa `<pooya@pi0.io>`
-- **License:** MIT License (full text below)
-- **Packaged Adaptation & Modifications:**
-  - `js/voipi-tts.js` adapts VoiPi's KittenTTS inference pipeline (`TextCleaner` IPA/symbol table, text chunking, phoneme cleanup/tokenization, style vector indexing by `min(tokenCount, 399)`, speed prior scaling, and audio edge silence trimming) for browser ES modules and Web Audio API playback using single-threaded `onnxruntime-web` WASM.
-  - Added phonemizer input normalizations for English letter/phonics phrasing (`"ay"` -> `"eigh"`, `"a is for"` -> `"eigh is for"`, standalone lowercase `"i"` -> `"I"`) and quiet-clip peak normalization (`minPeak = 0.45`).
-
-### 2. KittenTTS & `kitten-tts-nano-0.8-int8`
-- **Upstream Project:** KittenML / KittenTTS (`KittenML/kitten-tts-nano-0.8-int8`, StyleTTS 2 architecture)
-- **Repositories:**
-  - https://github.com/KittenML/KittenTTS
-  - https://huggingface.co/KittenML/kitten-tts-nano-0.8-int8
-- **License:** Apache License, Version 2.0 (full text below)
+### 1. Piper TTS & `rhasspy/piper-voices` (`en_GB-northern_english_male-medium`)
+- **Upstream Projects:**
+  - Piper TTS: https://github.com/rhasspy/piper (MIT License)
+  - Piper Voices: https://huggingface.co/rhasspy/piper-voices (`en/en_GB/northern_english_male/medium`)
+  - Training Dataset: OpenSLR 83 — Crowdsourced High-Quality UK and Ireland English Dialect Speech Dataset (http://www.openslr.org/83/)
+- **Licenses:**
+  - Piper runtime / voice packaging: MIT License (full text below)
+  - `en_GB-northern_english_male-medium` voice model & derived audio clips: Creative Commons Attribution-ShareAlike 4.0 International (`CC-BY-SA-4.0`, https://creativecommons.org/licenses/by-sa/4.0/)
 - **Packaged Files & Modifications:**
-  - `vendor/voipi-kitten-tts/config.json` — model configuration copied verbatim from `KittenML/kitten-tts-nano-0.8-int8`.
-  - `vendor/voipi-kitten-tts/kitten_tts_nano_v0_8.onnx` — quantized INT8 ONNX TTS model copied verbatim from `KittenML/kitten-tts-nano-0.8-int8`.
-  - `vendor/voipi-kitten-tts/voice-leo.bin` — **modified/derived file**: raw IEEE-754 little-endian `float32` `(400, 256)` style embedding matrix extracted for the `Leo` (`expr-voice-5-m`) voice from `voices.npz` in `KittenML/kitten-tts-nano-0.8-int8`.
-  - `vendor/voipi-kitten-tts/clips/*.mp3` — **modified/derived audio assets**: 29 pre-rendered 24 kHz mono MP3 clips (`intro.mp3`, `ask-name.mp3`, `type-name.mp3`, and `echo-a.mp3` through `echo-z.mp3`) generated from `KittenML/kitten-tts-nano-0.8-int8` (`Leo` voice), trimmed and peak-normalized up to a `0.45` minimum peak for quiet single-letter clips, and encoded to MP3 with FFmpeg.
+  - `vendor/piper-tts/en_GB-northern_english_male-medium.onnx` — single-speaker 22.05 kHz VITS ONNX model copied verbatim from `rhasspy/piper-voices`.
+  - `vendor/piper-tts/en_GB-northern_english_male-medium.onnx.json` — model configuration and phoneme ID map copied verbatim from `rhasspy/piper-voices`.
+  - `js/piper-tts.js` — client-side browser inference pipeline mapping eSpeak NG (`en-gb-x-rp`) IPA phonemes through Piper's `phoneme_id_map`, running single-threaded `onnxruntime-web` WASM, with sentence punctuation preservation, English phonics normalizations (`"ay"` -> `"eigh"`, `"a is for"` -> `"eigh is for"`, `"inkwell"` -> `"ink well"`, crisp standalone `"r"`), edge silence trimming, and uniform RMS loudness normalization (`targetRms = 0.16`, `maxPeak = 0.88`).
+  - `vendor/piper-tts/clips/*.mp3` — **modified/derived audio assets**: 65 pre-rendered 22.05 kHz mono MP3 clips (`intro.mp3`, `ask-name.mp3`, `type-name.mp3`, `echo-a.mp3`–`echo-z.mp3`, `letter-a.mp3`–`letter-z.mp3`, and `num-0.mp3`–`num-9.mp3`) synthesized from `en_GB-northern_english_male-medium`, edge-trimmed, RMS-normalized to match live synthesis, and encoded to 64 kbps MP3 with FFmpeg.
 
-### 3. ONNX Runtime Web (`onnxruntime-web`)
+### 2. ONNX Runtime Web (`onnxruntime-web`)
 - **Upstream Project:** Microsoft ONNX Runtime (`onnxruntime-web` v1.31.1)
 - **Repository:** https://github.com/microsoft/onnxruntime
 - **Copyright:** Copyright (c) Microsoft Corporation
 - **License:** MIT License (full text below)
 - **Packaged Files:**
-  - `vendor/voipi-kitten-tts/ort.wasm.bundle.min.mjs`
-  - `vendor/voipi-kitten-tts/ort-wasm-simd-threaded.mjs`
-  - `vendor/voipi-kitten-tts/ort-wasm-simd-threaded.wasm`
+  - `vendor/piper-tts/ort.wasm.bundle.min.mjs`
+  - `vendor/piper-tts/ort-wasm-simd-threaded.mjs`
+  - `vendor/piper-tts/ort-wasm-simd-threaded.wasm`
 
-### 4. Phonemizer.js (`phonemizer`)
+### 3. Phonemizer.js (`phonemizer`)
 - **Upstream Project:** `phonemizer` v1.2.1
 - **Repository:** https://github.com/xenova/phonemizer.js
 - **Author:** Xenova
 - **License:** Apache License, Version 2.0 (full text below)
 - **Packaged File:**
-  - `vendor/voipi-kitten-tts/phonemizer.mjs` (copied from `phonemizer@1.2.1/dist/phonemizer.js`).
+  - `vendor/piper-tts/phonemizer.mjs` (copied from `phonemizer@1.2.1/dist/phonemizer.js`).
 
-### 5. eSpeak NG (Embedded in `phonemizer.mjs`)
+### 4. eSpeak NG (Embedded in `phonemizer.mjs`)
 - **Upstream Project:** eSpeak NG text-to-speech / phonemizer engine
 - **Repository:** https://github.com/espeak-ng/espeak-ng
 - **License:** GNU General Public License, Version 3 (GPL-3.0) (full text below and in root `LICENSE`)
 - **Packaged Component:**
-  - WebAssembly/Emscripten build bundled inside `vendor/voipi-kitten-tts/phonemizer.mjs`, distributed in compliance with GPL-3.0 with upstream source available at https://github.com/espeak-ng/espeak-ng and https://github.com/xenova/phonemizer.js.
+  - WebAssembly/Emscripten build bundled inside `vendor/piper-tts/phonemizer.mjs`, distributed in compliance with GPL-3.0 with upstream source available at https://github.com/espeak-ng/espeak-ng and https://github.com/xenova/phonemizer.js.
 
 ---
 
 ## Full License Texts
 
-### MIT License — VoiPi (`pithings/voipi`)
+### MIT License — Piper TTS (`rhasspy/piper` & `rhasspy/piper-voices`)
 
 ```text
 MIT License
 
-Copyright (c) Pooya Parsa <pooya@pi0.io>
+Copyright (c) 2022 Michael Hansen / Rhasspy
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -81,6 +74,21 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+```
+
+---
+
+### Creative Commons Attribution-ShareAlike 4.0 International (`CC-BY-SA-4.0`) — `en_GB-northern_english_male-medium` (OpenSLR 83)
+
+```text
+The `en_GB-northern_english_male-medium` Piper voice model is trained on the
+OpenSLR 83 UK and Ireland English Dialect Speech Dataset (http://www.openslr.org/83/),
+licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+Derived audio clips in `vendor/piper-tts/clips/*.mp3` were generated from this model
+with edge silence trimming, RMS loudness normalization, and MP3 encoding, and are
+distributed under the compatible ShareAlike / GNU GPLv3 terms of this repository.
 ```
 
 ---
@@ -113,7 +121,7 @@ SOFTWARE.
 
 ---
 
-### Apache License, Version 2.0 — KittenTTS & Phonemizer.js
+### Apache License, Version 2.0 — Phonemizer.js
 
 ```text
 Apache License

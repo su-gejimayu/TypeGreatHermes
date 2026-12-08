@@ -82,7 +82,7 @@
       this.isCelebrating = false;
       this.isSpeechDucking = false;
       this.preferredVoice = null;
-      this.voiceProfile = { pitch: 1.46, rate: 0.95 };
+      this.voiceProfile = { pitch: 1.0, rate: 0.96 };
       this.lastBuzzSpeechAt = 0;
 
       this.musicBus = null;
@@ -97,6 +97,7 @@
       this._activeSpeechSource = null;
       this._activeSpeechCount = 0;
       this._pendingGestureSpeech = null;
+      this._resumePromise = null;
       this._clipRawCache = new Map();
       this._clipBufferCache = new Map();
       this._speechTimer = null;
@@ -108,13 +109,19 @@
 
     _preloadStartupClips() {
       if (!this._canUsePackagedVoice()) return;
-      const introUrl = window.hermesVoipiTTS.getClipUrl(
-        'Well hello there, young scholar! I am Hermes the wise old typewriter. Pray tell, what is your name?'
-      );
-      if (introUrl) {
-        this._fetchClipBytes(introUrl).catch(() => {});
+      const startupLines = [
+        'Well hello there, young scholar! I am Hermes the wise old typewriter. Pray tell, what is your name?',
+        'What is your name?',
+        'Please type your name.',
+        'd is for Dog!'
+      ];
+      for (const line of startupLines) {
+        const clipUrl = window.hermesPiperTTS.getClipUrl(line);
+        if (clipUrl) {
+          this._fetchClipBytes(clipUrl).catch(() => {});
+        }
       }
-      window.hermesVoipiTTS.warmup?.();
+      window.hermesPiperTTS.warmup?.();
     }
 
     _canUsePackagedVoice() {
@@ -123,9 +130,9 @@
         Boolean(window.AudioContext || window.webkitAudioContext);
       return Boolean(
         hasAudioCtx &&
-          typeof window.hermesVoipiTTS === 'object' &&
-          window.hermesVoipiTTS !== null &&
-          window.hermesVoipiTTS.isSupported?.()
+          typeof window.hermesPiperTTS === 'object' &&
+          window.hermesPiperTTS !== null &&
+          window.hermesPiperTTS.isSupported?.()
       );
     }
 
@@ -140,12 +147,22 @@
     }
 
     _initVoices() {
-      // Fallback profile used only when Web Audio / WASM packaged voice is unavailable.
+      // Fallback only for environments where Web Audio / WASM / HTTP packaged voice cannot run (e.g. file://).
       this._pickVoice = () => {
-        this.preferredVoice = null;
-        this.voiceProfile = { pitch: 1.46, rate: 0.95 };
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices?.() || [];
+        const britishMale =
+          voices.find((v) => /^en-GB/i.test(v.lang) && /daniel|arthur|oliver|george|male/i.test(v.name)) ||
+          voices.find((v) => /^en-GB/i.test(v.lang)) ||
+          voices.find((v) => /^en/i.test(v.lang)) ||
+          null;
+        this.preferredVoice = britishMale;
+        this.voiceProfile = { pitch: 1.0, rate: 0.96 };
       };
       this._pickVoice();
+      if ('speechSynthesis' in window && 'onvoiceschanged' in window.speechSynthesis) {
+        window.speechSynthesis.onvoiceschanged = this._pickVoice;
+      }
     }
 
     _initVisibilityHandling() {
@@ -162,12 +179,17 @@
     unlock() {
       this._ensureAudioContext();
       if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx
-          .resume()
-          .then(() => {
-            this._flushPendingGestureSpeech();
-          })
-          .catch(() => {});
+        if (!this._resumePromise) {
+          this._resumePromise = this.ctx
+            .resume()
+            .then(() => {
+              this._resumePromise = null;
+              this._flushPendingGestureSpeech();
+            })
+            .catch(() => {
+              this._resumePromise = null;
+            });
+        }
       } else if (this.ctx && this.ctx.state === 'running') {
         this._flushPendingGestureSpeech();
       }
@@ -287,9 +309,14 @@
       }
     }
 
-    async _prepareSpeechBuffer(spokenText) {
-      const voipi = window.hermesVoipiTTS;
-      const clipUrl = voipi.getClipUrl(spokenText);
+    _lengthScaleForOptions({ fast = false } = {}) {
+      // Adjust speaking pace natively inside Piper VITS without shifting pitch or timbre.
+      return fast ? 0.88 : 1.0;
+    }
+
+    async _prepareSpeechBuffer(spokenText, { fast = false } = {}) {
+      const piper = window.hermesPiperTTS;
+      const clipUrl = piper.getClipUrl(spokenText);
       if (clipUrl) {
         const cached = this._clipBufferCache.get(clipUrl);
         if (cached) return cached;
@@ -299,15 +326,16 @@
         return decoded;
       }
 
-      const samples = await voipi.synthesize(spokenText);
+      const lengthScale = this._lengthScaleForOptions({ fast });
+      const samples = await piper.synthesize(spokenText, { lengthScale });
       if (!samples || !samples.length) return null;
-      const sampleRate = voipi.sampleRate || 24000;
+      const sampleRate = piper.sampleRate || 22050;
       const audioBuffer = this.ctx.createBuffer(1, samples.length, sampleRate);
       audioBuffer.getChannelData(0).set(samples);
       return audioBuffer;
     }
 
-    _playSpeechBuffer(buffer, { rate = 1, detuneCents = 0, onStart = null, seq }) {
+    _playSpeechBuffer(buffer, { onStart = null, seq }) {
       if (!buffer || !this.ctx || seq !== this._speechSeq) {
         return Promise.resolve();
       }
@@ -316,20 +344,9 @@
           resolve();
           return;
         }
+        // Always play at pure 1.0x rate & 0 detune so Hermes's voice stays 100% consistent
         const source = this.ctx.createBufferSource();
         source.buffer = buffer;
-        if (source.playbackRate?.setValueAtTime) {
-          source.playbackRate.setValueAtTime(rate, this.ctx.currentTime);
-        } else if (source.playbackRate) {
-          source.playbackRate.value = rate;
-        }
-        if (detuneCents && source.detune) {
-          if (source.detune.setValueAtTime) {
-            source.detune.setValueAtTime(detuneCents, this.ctx.currentTime);
-          } else {
-            source.detune.value = detuneCents;
-          }
-        }
         source.connect(this.ctx.destination);
 
         let settled = false;
@@ -348,10 +365,7 @@
         this._activeSpeechSource = source;
         this._activeSpeechCount += 1;
 
-        const durationMs = Math.max(
-          400,
-          Math.ceil((buffer.duration / Math.max(0.5, rate)) * 1000) + 350
-        );
+        const durationMs = Math.max(400, Math.ceil(buffer.duration * 1000) + 350);
         this._duckMusicForSpeech(durationMs);
 
         try {
@@ -366,34 +380,33 @@
     _speakPackaged(spokenText, { mood = 'prompt', fast = false, queue = false, onStart = null }) {
       this._ensureAudioContext();
       if (!this.ctx || this.ctx.state !== 'running') {
-        // Autoplay blocked until first user gesture: pre-warm audio and store pending utterance
-        if (!queue) {
-          this._cancelPackagedSpeech();
+        // Autoplay blocked until first user gesture: pre-warm audio and store pending utterance once
+        const alreadyPendingSame =
+          this._pendingGestureSpeech &&
+          this._pendingGestureSpeech.spokenText === spokenText;
+        if (!alreadyPendingSame) {
+          if (!queue) {
+            this._cancelPackagedSpeech();
+          }
+          this.preload(spokenText, { fast });
+          this._pendingGestureSpeech = {
+            spokenText,
+            opts: { mood, fast, queue, onStart }
+          };
         }
-        this.preload(spokenText);
-        this._pendingGestureSpeech = {
-          spokenText,
-          opts: { mood, fast, queue, onStart }
-        };
-        if (this.ctx && this.ctx.state === 'suspended') {
-          this.ctx
+        if (this.ctx && this.ctx.state === 'suspended' && !this._resumePromise) {
+          this._resumePromise = this.ctx
             .resume()
             .then(() => {
+              this._resumePromise = null;
               this._flushPendingGestureSpeech();
             })
-            .catch(() => {});
+            .catch(() => {
+              this._resumePromise = null;
+            });
         }
         return;
       }
-
-      const PACKAGED_MOODS = {
-        prompt: { rate: 1.0, detune: 0 },
-        cheer: { rate: 1.05, detune: 60 },
-        echo: { rate: 1.02, detune: 30 },
-        oops: { rate: 0.96, detune: -50 }
-      };
-      const moodCfg = PACKAGED_MOODS[mood] || PACKAGED_MOODS.prompt;
-      const rate = moodCfg.rate * (fast ? 1.12 : 1);
 
       if (!queue) {
         this._cancelPackagedSpeech();
@@ -401,7 +414,7 @@
       const seq = this._speechSeq;
 
       // Start loading/synthesizing right away even if queued behind an active celebration line
-      const bufferPromise = this._prepareSpeechBuffer(spokenText);
+      const bufferPromise = this._prepareSpeechBuffer(spokenText, { fast });
 
       this._speechChain = this._speechChain
         .catch(() => {})
@@ -412,34 +425,23 @@
             return;
           }
           await this._playSpeechBuffer(buffer, {
-            rate,
-            detuneCents: moodCfg.detune,
             onStart,
             seq
           });
         })
-        .catch(() => {
-          if (seq === this._speechSeq && 'speechSynthesis' in window) {
-            this._speakWithSpeechSynthesis(spokenText, { mood, fast, queue, onStart });
-          }
+        .catch((err) => {
+          // Never silently swap to a mismatched browser OS voice mid-session
+          console.warn('[HermesTTS] Packaged speech error:', err?.message || err);
         });
     }
 
     _speakWithSpeechSynthesis(
       spokenText,
-      { mood = 'prompt', fast = false, queue = false, onStart = null } = {}
+      { fast = false, queue = false, onStart = null } = {}
     ) {
       if (!('speechSynthesis' in window)) return;
-      const MOODS = {
-        prompt: { pitch: 0, rate: 1.0 },
-        cheer: { pitch: 0.14, rate: 1.05 },
-        echo: { pitch: 0.08, rate: 1.0 },
-        oops: { pitch: -0.06, rate: 0.97 }
-      };
-      const moodAdj = MOODS[mood] || MOODS.prompt;
-      const base = this.voiceProfile || { pitch: 1.46, rate: 0.95 };
-      const pitch = Math.min(2, Math.max(0.5, base.pitch + moodAdj.pitch));
-      const rate = base.rate * moodAdj.rate * (fast ? 1.12 : 1);
+      const base = this.voiceProfile || { pitch: 1.0, rate: 0.96 };
+      const rate = base.rate * (fast ? 1.1 : 1);
 
       try {
         if (!this.preferredVoice && this._pickVoice) {
@@ -456,7 +458,7 @@
           utter.lang = this.preferredVoice.lang;
         }
         utter.rate = rate;
-        utter.pitch = pitch;
+        utter.pitch = base.pitch;
         utter.volume = 1;
         utter.onstart = () => {
           this._duckMusicForSpeech(2400);
@@ -474,25 +476,26 @@
       }
     }
 
-    preload(text) {
+    preload(text, { fast = false } = {}) {
       if (!this.soundEnabled || !this.voiceEnabled) return;
       if (!this._canUsePackagedVoice()) return;
       const spokenText = this._normalizeSpeechText(text);
-      const clipUrl = window.hermesVoipiTTS.getClipUrl(spokenText);
+      const clipUrl = window.hermesPiperTTS.getClipUrl(spokenText);
       if (clipUrl) {
         this._fetchClipBytes(clipUrl).catch(() => {});
       } else {
-        window.hermesVoipiTTS.preload(spokenText);
+        const lengthScale = this._lengthScaleForOptions({ fast });
+        window.hermesPiperTTS.preload(spokenText, { lengthScale });
       }
     }
 
     /**
-     * Speak in Hermes's consistent packaged character voice (VoiPi / KittenTTS).
-     * Falls back to Web Speech API only when Web Audio / WASM is unavailable.
+     * Speak in Hermes's consistent packaged character voice (Piper GB Northern English Male).
+     * Falls back to Web Speech API only when Web Audio / WASM / HTTP is unavailable.
      * @param {string} text
      * @param {object} [opts]
-     * @param {'prompt'|'cheer'|'echo'|'oops'} [opts.mood] Expressive tone preset
-     * @param {boolean} [opts.fast] Speak a little quicker (Fast Mode)
+     * @param {'prompt'|'cheer'|'echo'|'oops'} [opts.mood] Context label (kept uniform in timbre)
+     * @param {boolean} [opts.fast] Speak a little quicker via native Piper length_scale (Fast Mode)
      * @param {boolean} [opts.queue] Wait for current speech to finish instead of cutting it off
      * @param {number} [opts.delayMs]
      * @param {boolean} [opts.isBuzz] Throttle repeated "oops" lines
@@ -534,7 +537,7 @@
       clearTimeout(this._speechTimer);
       if (delayMs > 0) {
         if (usePackaged) {
-          this.preload(text);
+          this.preload(text, { fast });
         }
         this._speechTimer = setTimeout(run, delayMs);
       } else {
