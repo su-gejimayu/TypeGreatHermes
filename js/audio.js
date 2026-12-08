@@ -791,13 +791,13 @@
       }
     }
 
-    /** Crisp rising marimba ding when stamping intermediate letters of a 3/4-letter word */
+    /** Crisp rising marimba ding when stamping intermediate letters of a 3/4/5-letter word */
     playLetterStep(stepIndex = 0) {
       if (!this.soundEnabled) return;
       this.unlock();
       if (!this.ctx) return;
 
-      const notes = [523.25, 659.25, 783.99, 987.77]; // C5 E5 G5 B5
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.5]; // C5 E5 G5 B5 C6
       const freq = notes[Math.min(stepIndex, notes.length - 1)];
       const t = this.ctx.currentTime;
       const osc = this.ctx.createOscillator();

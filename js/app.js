@@ -29,7 +29,25 @@
     'N', 'M'
   ]);
 
-  const VALID_MODES = ['letters', 'numbers', 'both', 'words', 'words3', 'words4'];
+  const VALID_MODES = ['letters', 'numbers', 'both', 'words', 'words3', 'words4', 'words5'];
+  const STARTUP_ACTIVITIES = {
+    'alphabet-order': { mode: 'letters', order: 'sequential' },
+    'random-letters': { mode: 'letters', order: 'shuffle' },
+    'letters-numbers': { mode: 'both', order: 'shuffle' },
+    words3: { mode: 'words3', order: 'shuffle' },
+    words4: { mode: 'words4', order: 'shuffle' },
+    words5: { mode: 'words5', order: 'shuffle' },
+    words: { mode: 'words', order: 'shuffle' }
+  };
+  const ACTIVITY_SHORTCUT_IDS = [
+    'alphabet-order',
+    'random-letters',
+    'letters-numbers',
+    'words3',
+    'words4',
+    'words5',
+    'words'
+  ];
   const COLOR_HINT_DELAY_MS = 5000;
   const RED_ARROW_DELAY_MS = 10000;
   const HAND_HINT_DELAY_MS = 15000;
@@ -145,6 +163,9 @@
   const namePromptDialog = document.getElementById('name-prompt-dialog');
   const nameEntryStep = document.getElementById('name-entry-step');
   const nameConfirmStep = document.getElementById('name-confirm-step');
+  const activityPickerStep = document.getElementById('activity-picker-step');
+  const activityPlayerName = document.getElementById('activity-player-name');
+  const activityOptionsGrid = document.getElementById('activity-options-grid');
   const nameEntryForm = document.getElementById('name-entry-form');
   const playerNameInput = document.getElementById('player-name-input');
   const nameEntryError = document.getElementById('name-entry-error');
@@ -191,7 +212,7 @@
     handHintTimer: null,
     isInitialLoad: true,
     playerName: PLACEHOLDER_PLAYER_NAME,
-    namePromptPhase: 'entry', // 'entry' | 'confirm' | 'done'
+    namePromptPhase: 'entry', // 'entry' | 'confirm' | 'activity' | 'done'
     pendingPlayerName: '',
     hasGreeted: false,
     affirmationDeck: [],
@@ -343,11 +364,19 @@
   }
 
   function getPool() {
-    const { letters, numbers, words, threeLetterWords, fourLetterWords } = window.HERMES_WORDS;
+    const {
+      letters,
+      numbers,
+      words,
+      threeLetterWords,
+      fourLetterWords,
+      fiveLetterWords
+    } = window.HERMES_WORDS;
     if (state.mode === 'numbers') return [...numbers];
     if (state.mode === 'both') return [...letters, ...numbers];
     if (state.mode === 'words3') return [...(threeLetterWords || words)];
     if (state.mode === 'words4') return [...(fourLetterWords || words)];
+    if (state.mode === 'words5') return [...(fiveLetterWords || words)];
     if (state.mode === 'words') return [...words];
     return [...letters];
   }
@@ -1453,10 +1482,11 @@
     });
   }
 
-  /** Render multi-letter SVG slots on the paper sheet for 3-letter (+ 4-letter JUMP) words */
+  /** Render multi-letter SVG slots on the paper sheet for 3/4/5-letter words */
   function buildWordPaperSlots(word) {
     paperWordSlots.innerHTML = '';
-    paperWordSlots.classList.toggle('is-four-letter', word.length >= 4);
+    paperWordSlots.classList.toggle('is-four-letter', word.length === 4);
+    paperWordSlots.classList.toggle('is-five-letter', word.length >= 5);
 
     word.split('').forEach((ch, idx) => {
       const svgNS = 'http://www.w3.org/2000/svg';
@@ -2165,10 +2195,18 @@
     }
   }
 
+  function activityQuestionSpeech(name) {
+    const who = name || playerName();
+    return `Splendid, ${who}! What would you like to work on today? The alphabet in order, random letters, letters and numbers, three letter words, four letter words, five letter words, or all available words?`;
+  }
+
   function showNameEntryStep({ speakGreeting = false } = {}) {
     state.namePromptPhase = 'entry';
     state.pendingPlayerName = '';
+    namePromptDialog?.classList.remove('is-activity-step');
+    namePromptDialog?.setAttribute('aria-labelledby', 'name-prompt-title');
     if (nameConfirmStep) nameConfirmStep.hidden = true;
+    if (activityPickerStep) activityPickerStep.hidden = true;
     if (nameEntryStep) nameEntryStep.hidden = false;
     if (nameEntryError) nameEntryError.hidden = true;
     if (playerNameInput) {
@@ -2185,7 +2223,10 @@
   function showNameConfirmStep(name) {
     state.namePromptPhase = 'confirm';
     state.pendingPlayerName = name;
+    namePromptDialog?.classList.remove('is-activity-step');
+    namePromptDialog?.setAttribute('aria-labelledby', 'name-confirm-title');
     if (nameEntryStep) nameEntryStep.hidden = true;
+    if (activityPickerStep) activityPickerStep.hidden = true;
     if (nameConfirmStep) nameConfirmStep.hidden = false;
     if (nameConfirmValue) nameConfirmValue.textContent = name;
     nameYesBtn?.focus();
@@ -2193,20 +2234,49 @@
       `${name}? Is that right? Press Y for Yes or N for No`,
       { mood: 'prompt' }
     );
-    if (!state.currentItem && state.mode === 'letters') {
-      const openingLine = state.deck?.[0]
-        ? VoiceScript.opening(state.deck[0], name)
-        : state.hasGreeted
-          ? null
-          : `Hi ${name}! Can you find the letter d?`;
-      if (openingLine) {
-        window.hermesAudio.preload?.(openingLine, { fast: state.fastMode });
-      }
-    } else if (state.currentItem) {
+    if (!state.currentItem) {
+      window.hermesAudio.preload?.(activityQuestionSpeech(name));
+    } else {
       window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${name}!`, {
         fast: state.fastMode
       });
     }
+  }
+
+  function showActivityPickerStep() {
+    state.namePromptPhase = 'activity';
+    namePromptDialog?.classList.add('is-activity-step');
+    namePromptDialog?.setAttribute('aria-labelledby', 'activity-picker-title');
+    if (nameEntryStep) nameEntryStep.hidden = true;
+    if (nameConfirmStep) nameConfirmStep.hidden = true;
+    if (activityPickerStep) activityPickerStep.hidden = false;
+    if (activityPlayerName) activityPlayerName.textContent = playerName();
+    activityOptionsGrid?.querySelector('.activity-option-btn')?.focus();
+    window.hermesAudio.speak(activityQuestionSpeech(playerName()), {
+      mood: 'prompt'
+    });
+  }
+
+  function selectStartupActivity(activityId) {
+    const choice = STARTUP_ACTIVITIES[activityId];
+    if (!choice || state.namePromptPhase !== 'activity') return;
+    state.hasInteracted = true;
+    window.hermesAudio.unlock();
+    window.hermesAudio.playClack();
+
+    state.mode = choice.mode;
+    state.order = choice.order;
+    state.deck = [];
+    state.seqIndex = 0;
+    state.isInitialLoad = false;
+    if (modeSelect) modeSelect.value = state.mode;
+    if (orderSelect) orderSelect.value = state.order;
+    saveSettings();
+
+    state.namePromptPhase = 'done';
+    namePromptDialog?.classList.remove('is-activity-step');
+    namePromptDialog?.close();
+    startNewPrompt({ speakPrompt: true, animateFeed: true });
   }
 
   function updateStreakUI({ bumped = false } = {}) {
@@ -2252,14 +2322,19 @@
     window.hermesAudio.unlock();
     window.hermesAudio.playClack();
     window.setHermesPlayerName(state.pendingPlayerName);
-    state.namePromptPhase = 'done';
-    namePromptDialog?.close();
     if (state.currentItem) {
+      state.namePromptPhase = 'done';
+      namePromptDialog?.classList.remove('is-activity-step');
+      namePromptDialog?.close();
       window.hermesAudio.speak(`Ah, splendid! Welcome, ${playerName()}!`, {
         mood: 'cheer',
         fast: state.fastMode
       });
+    } else if (activityPickerStep) {
+      showActivityPickerStep();
     } else {
+      state.namePromptPhase = 'done';
+      namePromptDialog?.close();
       startNewPrompt({ speakPrompt: true, animateFeed: true });
     }
   }
@@ -2308,18 +2383,34 @@
     });
 
     namePromptDialog.addEventListener('keydown', (e) => {
-      if (state.namePromptPhase !== 'confirm') return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      const key = e.key.toLowerCase();
-      if (key === 'y') {
-        e.preventDefault();
-        e.stopPropagation();
-        confirmPlayerName();
-      } else if (key === 'n') {
-        e.preventDefault();
-        e.stopPropagation();
-        rejectPlayerName();
+      if (state.namePromptPhase === 'confirm') {
+        const key = e.key.toLowerCase();
+        if (key === 'y') {
+          e.preventDefault();
+          e.stopPropagation();
+          confirmPlayerName();
+        } else if (key === 'n') {
+          e.preventDefault();
+          e.stopPropagation();
+          rejectPlayerName();
+        }
+      } else if (state.namePromptPhase === 'activity') {
+        const idx = Number(e.key) - 1;
+        if (Number.isInteger(idx) && idx >= 0 && idx < ACTIVITY_SHORTCUT_IDS.length) {
+          e.preventDefault();
+          e.stopPropagation();
+          selectStartupActivity(ACTIVITY_SHORTCUT_IDS[idx]);
+        }
       }
+    });
+  }
+
+  if (activityOptionsGrid) {
+    activityOptionsGrid.addEventListener('click', (e) => {
+      const btn = e.target.closest?.('.activity-option-btn');
+      if (!btn || !btn.dataset.activity) return;
+      selectStartupActivity(btn.dataset.activity);
     });
   }
 
@@ -2358,18 +2449,14 @@
       if (!trimmed) return;
       namePreloadTimer = setTimeout(() => {
         window.hermesAudio.preload?.(
-          `${trimmed}? Is that right? Press Y for Yes or N for No`,
-          { fast: state.fastMode }
+          `${trimmed}? Is that right? Press Y for Yes or N for No`
         );
         if (state.currentItem) {
           window.hermesAudio.preload?.(`Ah, splendid! Welcome, ${trimmed}!`, {
             fast: state.fastMode
           });
-        } else if (state.mode === 'letters' && !state.hasGreeted) {
-          const openingLine = state.deck?.[0]
-            ? VoiceScript.opening(state.deck[0], trimmed)
-            : `Hi ${trimmed}! Can you find the letter d?`;
-          window.hermesAudio.preload?.(openingLine, { fast: state.fastMode });
+        } else {
+          window.hermesAudio.preload?.(activityQuestionSpeech(trimmed));
         }
       }, 200);
     });

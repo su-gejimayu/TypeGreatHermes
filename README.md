@@ -44,15 +44,17 @@ Kids shouldn't hit dead ends:
 - **5-Second Nudge**: Gently pulses the target key after a pause.
 - **10-Second Guide**: Adds a bouncing arrow and pointing rubber-hose hand directly to the key.
 
-### Practice Modes & Parent Options
-Open the **Parent Options** gear menu (`#parent-options`) to tune the session:
-- **6 Practice Modes**:
-  - `Letters (A – Z)`
-  - `Numbers (0 – 9 Woodland)` with matching countable critter/treasure badges
-  - `Letters & Numbers`
+### Practice Modes & Settings
+At startup — right after confirming the player's name — Hermes asks both out loud and on screen what to work on today (clickable or selectable with keys `1`–`7`), and you can also switch anytime from the bottom-right **Settings** button (`#parent-options`):
+- **7 Startup Activity Choices & Practice Modes**:
+  - `The alphabet (in order)` (`A → Z`)
+  - `Random letters` (shuffled `A – Z`)
+  - `Numbers (0 – 9 Woodland)` (available in Settings) with matching countable critter/treasure badges
+  - `Letters & Numbers` (`A – Z` & `0 – 9`)
   - `3-Letter Words (50 Words)`
   - `4-Letter Words (30 Words)`
-  - `All Words (3 & 4 Letters)` — 80 curated words organized across Animals, Everyday Objects & Food, Nature & World, and Action Verbs
+  - `5-Letter Words (20 Words)` — simple words curated for ages 4–8
+  - `All Available Words (100 Words)` — 3-, 4-, and 5-letter words organized across Animals, Everyday Objects & Food, Nature & World, and Action Verbs
 - **Parent & Child Controls**: Fun Shuffle vs. In Order prompting, **Fast Mode** (shorter celebration hold between rounds), Happy Thinking Music toggle, Read Words Aloud toggle, Highlight Key Immediately toggle, Skip (`Next Prompt →`), a startup/mid-game **Player Name** dialog with spoken `Y` / `N` confirmation, and a persistent live / best streak tracker.
 
 ---
@@ -61,7 +63,7 @@ Open the **Parent Options** gear menu (`#parent-options`) to tune the session:
 
 - **Zero-Build Static Web App**: Plain semantic HTML5 ([`index.html`](index.html)), modular CSS ([`css/styles.css`](css/styles.css)), and vanilla browser JavaScript ([`js/words.js`](js/words.js), [`js/illustrations.js`](js/illustrations.js), [`js/piper-tts.js`](js/piper-tts.js), [`js/audio.js`](js/audio.js), [`js/app.js`](js/app.js)) — no bundler, transpiler, or server runtime required.
 - **Modern Web Platform CSS**: Organized with CSS `@layer`, custom properties, logical properties, Native Popover API (`popover="auto"`), `<dialog>`, and accessibility media support (`prefers-reduced-motion` and `forced-colors`), plus a subtle polite screen-reader live region (`#sr-announcer`).
-- **100% Inline Cartoon SVG Artwork ([`js/illustrations.js`](js/illustrations.js), [`index.html`](index.html))**: Every character scene — 26 letters, 10 countable woodland number scenes (`0–9`), 50 three-letter words, and 30 four-letter words (116 illustrated items total), plus Hermes himself and the scholar's library study — is crisp vector SVG artwork with bold `#181818` ink lines.
+- **100% Inline Cartoon SVG Artwork ([`js/illustrations.js`](js/illustrations.js), [`index.html`](index.html))**: Every character scene — 26 letters, 10 countable woodland number scenes (`0–9`), 50 three-letter words, 30 four-letter words, and 20 five-letter words (136 illustrated items total), plus Hermes himself and the scholar's library study — is crisp vector SVG artwork with bold `#181818` ink lines.
 - **Procedural Web Audio Synthesizer ([`js/audio.js`](js/audio.js))**: Synthesizes mechanical key clacks, paper-feed carriage returns, typewriter bell dings, gentle "oops" buzzes, bespoke per-word/letter celebration SFX, and looping "happy thinking music" that automatically ducks whenever Hermes speaks.
 - **Packaged Local Neural Voice Engine ([`js/piper-tts.js`](js/piper-tts.js) + [`vendor/piper-tts/`](vendor/piper-tts/))**:
   - Device OS speech engines vary wildly across browsers and computers. To keep Hermes's warm scholar voice 100% identical everywhere, the app packages **Piper TTS** (`en_GB-northern_english_male-medium`, single-speaker 22.05 kHz VITS neural voice), executed client-side via single-threaded **ONNX Runtime Web** WASM (`numThreads = 1`, `proxy = false` for static hosts without COOP/COEP headers) and **Phonemizer.js / eSpeak NG**.
@@ -76,8 +78,8 @@ Open the **Parent Options** gear menu (`#parent-options`) to tune the session:
 ├── css/
 │   └── styles.css              # Layered styling, animations, responsive keybed & study stages
 ├── js/
-│   ├── words.js                # WORD_BANK (letters, 0–9 woodland numbers, 50×3-letter & 30×4-letter words)
-│   ├── illustrations.js        # 116 inline 1930s cartoon SVG illustrations
+│   ├── words.js                # WORD_BANK (letters, 0–9 woodland numbers, 50×3-, 30×4- & 20×5-letter words)
+│   ├── illustrations.js        # 136 inline 1930s cartoon SVG illustrations
 │   ├── piper-tts.js            # Packaged Piper VITS / ONNX Runtime Web / Phonemizer browser engine
 │   ├── audio.js                # Procedural Web Audio SFX, thinking music, speech queue & playback
 │   └── app.js                  # Game loop, progressive hints, rubber-hose hands & streak tracking

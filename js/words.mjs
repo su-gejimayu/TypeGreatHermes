@@ -99,6 +99,36 @@ export const WORD_BANK = {
       "PLAY",
       "CLAP"
     ]
+  },
+  "fiveLetter": {
+    "animals": [
+      "TIGER",
+      "PANDA",
+      "WHALE",
+      "ZEBRA",
+      "SHEEP",
+      "MOUSE"
+    ],
+    "objectsAndFood": [
+      "APPLE",
+      "TRAIN",
+      "TRUCK",
+      "HOUSE",
+      "CLOCK",
+      "PIZZA"
+    ],
+    "natureAndWorld": [
+      "CLOUD",
+      "PLANT",
+      "BEACH",
+      "SHELL"
+    ],
+    "actionVerbs": [
+      "SMILE",
+      "DANCE",
+      "SLEEP",
+      "SLIDE"
+    ]
   }
 };
 
@@ -186,6 +216,29 @@ export const FOUR_LETTER_WORDS = [
   "SWIM",
   "PLAY",
   "CLAP"
+];
+
+export const FIVE_LETTER_WORDS = [
+  "TIGER",
+  "PANDA",
+  "WHALE",
+  "ZEBRA",
+  "SHEEP",
+  "MOUSE",
+  "APPLE",
+  "TRAIN",
+  "TRUCK",
+  "HOUSE",
+  "CLOCK",
+  "PIZZA",
+  "CLOUD",
+  "PLANT",
+  "BEACH",
+  "SHELL",
+  "SMILE",
+  "DANCE",
+  "SLEEP",
+  "SLIDE"
 ];
 
 export default WORD_BANK;

@@ -4,7 +4,7 @@
  * Supports:
  * - Letters A-Z
  * - Numbers 0-9 (Woodland forest theme with exact countable critters and treasures!)
- * - All 50 3-letter words and 30 4-letter words (80 total dictionary words)
+ * - All 50 3-letter words, 30 4-letter words, and 20 5-letter words (100 total dictionary words)
  */
 (function () {
   const INK = '#181818';
@@ -1845,6 +1845,306 @@
       <path d="M46,64 L28,44 M36,100 L12,96 M194,64 L212,44 M204,100 L228,96 M120,30 L120,8" fill="none" stroke-width="6"/>
       ${sparkle(30, 150, 10)}
       ${sparkle(210, 150, 10)}
+    `),
+
+    // =========================================================================
+    // 5-LETTER WORDS BESPOKE ILLUSTRATIONS (20 Simple Kid-Friendly Words)
+    // =========================================================================
+    APPLE: () => ART.A(),
+    TRAIN: () => ART.T(),
+    WHALE: () => ART.W(),
+    ZEBRA: () => ART.Z(),
+
+    TIGER: () => wrapSvg('Friendly orange striped tiger cub', `
+      <path class="anim-wag" style="transform-origin: 170px 176px" d="M168,176 C214,174 224,132 204,116 C192,108 186,126 196,134 C202,140 194,158 168,162" fill="none" stroke="#ff8a1f" stroke-width="14"/>
+      <ellipse cx="120" cy="176" rx="52" ry="40" fill="#ff8a1f"/>
+      <ellipse cx="120" cy="184" rx="28" ry="26" fill="#fff1d0" stroke="none"/>
+      <circle cx="72" cy="60" r="22" fill="#ff8a1f"/>
+      <circle cx="168" cy="60" r="22" fill="#ff8a1f"/>
+      <circle cx="72" cy="60" r="10" fill="#ffcdb2" stroke="none"/>
+      <circle cx="168" cy="60" r="10" fill="#ffcdb2" stroke="none"/>
+      <ellipse cx="120" cy="108" rx="64" ry="56" fill="#ff942e"/>
+      <ellipse cx="120" cy="128" rx="34" ry="24" fill="#fff5df" stroke="none"/>
+      <!-- Bold tiger forehead and cheek stripes -->
+      <path d="M120,54 L120,76 M102,58 L108,76 M138,58 L132,76 M58,104 L76,108 M58,120 L76,120 M182,104 L164,108 M182,120 L164,120" fill="none" stroke="${INK}" stroke-width="6.5"/>
+      ${cartoonEyes(96, 144, 96, 10, 13)}
+      <polygon points="110,116 130,116 120,128" fill="#ff5d73"/>
+      <path d="M104,134 Q112,144 120,132 Q128,144 136,134" fill="none" stroke-width="4.8"/>
+      ${cheeks(74, 166, 128, 9)}
+    `),
+
+    PANDA: () => wrapSvg('Cute smiling panda munching bamboo', `
+      <ellipse cx="120" cy="178" rx="54" ry="42" fill="#ffffff"/>
+      <path d="M72,158 C92,144 148,144 168,158 L174,174 C148,162 92,162 66,174 Z" fill="#2b2e38"/>
+      <circle cx="72" cy="54" r="22" fill="#2b2e38"/>
+      <circle cx="168" cy="54" r="22" fill="#2b2e38"/>
+      <ellipse cx="120" cy="106" rx="62" ry="54" fill="#ffffff"/>
+      <!-- Dark panda eye patches -->
+      <ellipse cx="94" cy="100" rx="20" ry="24" transform="rotate(-14 94 100)" fill="#2b2e38"/>
+      <ellipse cx="146" cy="100" rx="20" ry="24" transform="rotate(14 146 100)" fill="#2b2e38"/>
+      <circle cx="96" cy="96" r="7" fill="#ffffff" stroke="none"/>
+      <circle cx="144" cy="96" r="7" fill="#ffffff" stroke="none"/>
+      <circle cx="97" cy="96" r="3.5" fill="${INK}" stroke="none"/>
+      <circle cx="143" cy="96" r="3.5" fill="${INK}" stroke="none"/>
+      <ellipse cx="120" cy="118" rx="11" ry="7.5" fill="#2b2e38"/>
+      <path d="M106,132 Q113,140 120,130 Q127,140 134,132" fill="none" stroke-width="4.5"/>
+      ${cheeks(74, 166, 122, 9)}
+      <!-- Green bamboo stalk -->
+      <g class="anim-wag" style="transform-origin: 186px 190px">
+        <path d="M188,214 L198,84" fill="none" stroke="#44b856" stroke-width="11"/>
+        <path d="M196,120 C216,104 226,116 212,132 C204,134 198,128 196,120 Z" fill="#63d46a"/>
+        <path d="M193,148 C174,132 166,144 178,158 C186,160 191,154 193,148 Z" fill="#63d46a"/>
+      </g>
+    `),
+
+    SHEEP: () => wrapSvg('Fluffy white cartoon sheep', `
+      <rect x="78" y="176" width="16" height="38" rx="6" fill="#3a3d4a"/>
+      <rect x="102" y="178" width="16" height="36" rx="6" fill="#3a3d4a"/>
+      <rect x="142" y="178" width="16" height="36" rx="6" fill="#3a3d4a"/>
+      <rect x="164" y="176" width="16" height="38" rx="6" fill="#3a3d4a"/>
+      <!-- Fluffy cloud wool body -->
+      <g class="anim-bob" fill="#fffdf7">
+        <circle cx="92" cy="136" r="36"/>
+        <circle cx="132" cy="126" r="40"/>
+        <circle cx="168" cy="142" r="34"/>
+        <circle cx="126" cy="160" r="36"/>
+        <circle cx="160" cy="166" r="28"/>
+      </g>
+      <!-- Friendly sheep head & floppy ears -->
+      <ellipse cx="44" cy="112" rx="18" ry="10" transform="rotate(-24 44 112)" fill="#3a3d4a"/>
+      <ellipse cx="106" cy="112" rx="18" ry="10" transform="rotate(24 106 112)" fill="#3a3d4a"/>
+      <ellipse cx="75" cy="120" rx="34" ry="38" fill="#444857"/>
+      <circle cx="62" cy="84" r="14" fill="#fffdf7"/>
+      <circle cx="78" cy="80" r="15" fill="#fffdf7"/>
+      <circle cx="92" cy="86" r="13" fill="#fffdf7"/>
+      ${cartoonEyes(63, 87, 114, 7.5, 10)}
+      <path d="M67,138 Q75,146 83,138" fill="none" stroke="#ffffff" stroke-width="4.2"/>
+      ${cheeks(54, 96, 130, 6.5)}
+    `),
+
+    MOUSE: () => wrapSvg('Cute grey mouse with big round ears and cheese', `
+      <path class="anim-wag" style="transform-origin: 170px 182px" d="M166,184 C208,194 226,158 206,138 C194,128 188,144 200,152" fill="none" stroke="#ff9ebb" stroke-width="8"/>
+      <circle cx="66" cy="64" r="36" fill="#a8b0bd"/>
+      <circle cx="174" cy="64" r="36" fill="#a8b0bd"/>
+      <circle cx="66" cy="64" r="22" fill="#ffb8cb" stroke="none"/>
+      <circle cx="174" cy="64" r="22" fill="#ffb8cb" stroke="none"/>
+      <ellipse cx="120" cy="168" rx="50" ry="42" fill="#b8c0cc"/>
+      <ellipse cx="120" cy="118" rx="52" ry="44" fill="#c4ccd6"/>
+      ${cartoonEyes(100, 140, 108, 9, 12)}
+      <circle cx="120" cy="132" r="9.5" fill="#ff759f"/>
+      <path d="M108,146 Q120,154 132,146" fill="none" stroke-width="4"/>
+      <path d="M58,124 L84,128 M56,136 L84,136 M182,124 L156,128 M184,136 L156,136" fill="none" stroke-width="3.5"/>
+      <!-- Little wedge of golden cheese -->
+      <polygon points="154,196 218,196 210,162 162,174" fill="#ffd247"/>
+      <circle cx="178" cy="186" r="5" fill="#f0a824" stroke="none"/>
+      <circle cx="200" cy="180" r="6" fill="#f0a824" stroke="none"/>
+    `),
+
+    TRUCK: () => wrapSvg('Bright red cartoon pickup truck', `
+      <g class="anim-bob">
+        <!-- Truck cargo bed & cab -->
+        <rect x="24" y="110" width="96" height="62" rx="8" fill="#e83f38"/>
+        <path d="M116,172 L116,74 C116,66 124,62 134,62 L176,62 L198,108 L216,116 C222,120 224,128 224,136 L224,172 Z" fill="#ff4a3d"/>
+        <polygon points="130,76 168,76 184,108 130,108" fill="#bff3ff"/>
+        <!-- Headlight & bumper -->
+        <rect x="210" y="130" width="14" height="16" rx="4" fill="#ffe047"/>
+        <rect x="16" y="160" width="212" height="16" rx="6" fill="#d6dce6"/>
+        <!-- Wooden log / toy cargo -->
+        <rect x="36" y="88" width="72" height="22" rx="6" fill="#ffd247"/>
+      </g>
+      <!-- Big chunky rubber wheels -->
+      <circle cx="72" cy="182" r="28" fill="#323643"/>
+      <circle cx="72" cy="182" r="13" fill="#e6ecf5"/>
+      <circle cx="176" cy="182" r="28" fill="#323643"/>
+      <circle cx="176" cy="182" r="13" fill="#e6ecf5"/>
+      ${sparkle(42, 46, 10)}
+    `),
+
+    HOUSE: () => wrapSvg('Cozy storybook cottage house with chimney', `
+      <rect x="156" y="42" width="28" height="54" rx="4" fill="#c9614a"/>
+      <circle class="anim-bob" cx="174" cy="24" r="11" fill="#f0f4f8"/>
+      <circle class="anim-bob" cx="192" cy="14" r="8" fill="#f0f4f8"/>
+      <!-- Main house walls -->
+      <rect x="44" y="106" width="152" height="106" rx="6" fill="#fff2cf"/>
+      <!-- Red pitched roof -->
+      <polygon points="22,112 120,34 218,112" fill="#e8483c"/>
+      <!-- Cozy arched door -->
+      <path d="M98,212 L98,154 C98,138 142,138 142,154 L142,212 Z" fill="#8a5a33"/>
+      <circle cx="132" cy="180" r="4.5" fill="#ffd247"/>
+      <!-- Warm glowing windows -->
+      <rect x="58" y="132" width="28" height="28" rx="4" fill="#ffe066"/>
+      <path d="M72,132 V160 M58,146 H86" fill="none" stroke-width="3.5"/>
+      <rect x="154" y="132" width="28" height="28" rx="4" fill="#ffe066"/>
+      <path d="M168,132 V160 M154,146 H182" fill="none" stroke-width="3.5"/>
+      <path d="M24,212 H216" fill="none" stroke="#5cc44f" stroke-width="9"/>
+    `),
+
+    CLOCK: () => wrapSvg('Cheerful ringing alarm clock', `
+      <g class="anim-wag" style="transform-origin: 120px 136px">
+        <!-- Twin golden alarm bells -->
+        <path d="M50,74 C38,48 64,26 88,44 Z" fill="#ffd247"/>
+        <path d="M190,74 C202,48 176,26 152,44 Z" fill="#ffd247"/>
+        <line x1="120" y1="32" x2="120" y2="54" stroke-width="7"/>
+        <circle cx="120" cy="30" r="9" fill="#ffd247"/>
+        <!-- Feet -->
+        <line x1="74" y1="196" x2="58" y2="216" stroke-width="10"/>
+        <line x1="166" y1="196" x2="182" y2="216" stroke-width="10"/>
+        <!-- Clock body & crisp dial -->
+        <circle cx="120" cy="132" r="76" fill="#ff4a3d"/>
+        <circle cx="120" cy="132" r="60" fill="#fffdf7"/>
+        <!-- Hour ticks -->
+        <path d="M120,82 V90 M120,174 V182 M70,132 H78 M162,132 H170" fill="none" stroke-width="5"/>
+        <!-- Clock hands pointing to 10:10 -->
+        <line x1="120" y1="132" x2="94" y2="108" stroke-width="7"/>
+        <line x1="120" y1="132" x2="152" y2="104" stroke-width="5.5"/>
+        <circle cx="120" cy="132" r="8" fill="#ffd247"/>
+      </g>
+      <path d="M24,42 Q32,26 48,22 M216,42 Q208,26 192,22" fill="none" stroke-width="5"/>
+    `),
+
+    PIZZA: () => wrapSvg('Cheesy pepperoni pizza slice', `
+      <g class="anim-bob">
+        <!-- Golden puffed crust -->
+        <path d="M36,68 C84,32 156,32 204,68 C214,76 208,94 194,90 C152,66 88,66 46,90 C32,94 26,76 36,68 Z" fill="#e59a46"/>
+        <!-- Melty cheese triangle -->
+        <polygon points="46,84 194,84 120,218" fill="#ffd447"/>
+        <!-- Red tomato sauce rim -->
+        <path d="M52,86 L188,86" fill="none" stroke="#e83f38" stroke-width="8"/>
+        <!-- Pepperoni & basil toppings -->
+        <circle cx="94" cy="116" r="14" fill="#e83f38"/>
+        <circle cx="144" cy="118" r="14" fill="#e83f38"/>
+        <circle cx="120" cy="156" r="14" fill="#e83f38"/>
+        <ellipse cx="120" cy="108" rx="10" ry="6" transform="rotate(-20 120 108)" fill="#52c44f"/>
+        <ellipse cx="102" cy="146" rx="9" ry="5" transform="rotate(28 102 146)" fill="#52c44f"/>
+      </g>
+      ${sparkle(34, 152, 10)}
+      ${sparkle(204, 148, 9)}
+    `),
+
+    CLOUD: () => wrapSvg('Fluffy smiling white sky cloud', `
+      <g class="anim-bob">
+        <path d="M54,174 C24,174 16,136 42,120 C40,86 76,68 102,82 C116,52 164,54 176,88 C208,88 224,120 214,148 C208,166 194,174 174,174 Z" fill="#ffffff"/>
+        <path d="M52,164 C84,168 156,168 188,162" fill="none" stroke="#d8ecfa" stroke-width="8"/>
+        ${cartoonEyes(96, 144, 118, 9.5, 13)}
+        <path d="M104,144 Q120,158 136,144" fill="none" stroke-width="5"/>
+        ${cheeks(80, 160, 138, 10)}
+      </g>
+      ${sparkle(42, 54, 10)}
+      ${sparkle(204, 58, 9)}
+    `),
+
+    PLANT: () => wrapSvg('Happy leafy green plant in a terracotta pot', `
+      <!-- Terracotta flower pot -->
+      <polygon points="68,136 172,136 158,214 82,214" fill="#d96b38"/>
+      <rect x="58" y="122" width="124" height="22" rx="7" fill="#e87c48"/>
+      ${cartoonEyes(104, 136, 170, 7, 9.5)}
+      <path d="M108,188 Q120,198 132,188" fill="none" stroke-width="4.2"/>
+      ${cheeks(90, 150, 184, 7)}
+      <!-- Sprouting green stem & leaves -->
+      <g class="anim-wag" style="transform-origin: 120px 122px">
+        <path d="M120,122 C120,92 120,66 120,44" fill="none" stroke="#3aa84d" stroke-width="8"/>
+        <path d="M120,96 C82,92 60,64 70,42 C96,42 118,64 120,96 Z" fill="#52cc5e"/>
+        <path d="M120,86 C158,82 180,54 170,32 C144,32 122,54 120,86 Z" fill="#63dc6a"/>
+        <circle cx="120" cy="40" r="14" fill="#ffd247"/>
+      </g>
+      ${sparkle(194, 76, 9)}
+    `),
+
+    BEACH: () => wrapSvg('Sunny sandy beach with striped umbrella and waves', `
+      <!-- Bright sunshine -->
+      <circle cx="192" cy="48" r="24" fill="#ffd247"/>
+      <!-- Ocean waves & golden sand -->
+      <path d="M14,158 C54,146 92,168 132,156 C172,144 202,164 228,154 L228,196 L14,196 Z" fill="#3fa7f0"/>
+      <path d="M14,176 C74,162 164,164 228,178 L228,224 L14,224 Z" fill="#f7d58b"/>
+      <!-- Striped beach umbrella -->
+      <line x1="94" y1="74" x2="106" y2="188" stroke-width="7"/>
+      <path d="M30,104 C44,54 134,46 156,92 C134,86 114,94 94,92 C74,94 52,92 30,104 Z" fill="#ff4a3d"/>
+      <path d="M74,58 C88,52 108,52 118,58 L112,92 L78,92 Z" fill="#ffffff"/>
+      <!-- Cute beach ball -->
+      <circle class="anim-bob" cx="174" cy="184" r="22" fill="#ffd247"/>
+      <path d="M158,168 Q174,184 158,200 M190,168 Q174,184 190,200" fill="none" stroke="#ff4a3d" stroke-width="6"/>
+    `),
+
+    SHELL: () => wrapSvg('Pink scalloped seashell with a shiny pearl', `
+      <g class="anim-bob">
+        <path d="M120,196 L56,196 C48,196 46,184 54,180 L70,174 C36,154 24,108 42,74 C56,48 86,36 120,36 C154,36 184,48 198,74 C216,108 204,154 170,174 L186,180 C194,184 192,196 184,196 Z" fill="#ff9ebb"/>
+        <!-- Scallop ribs radiating from base -->
+        <path d="M120,180 L120,42 M120,180 L82,50 M120,180 L158,50 M120,180 L54,84 M120,180 L186,84" fill="none" stroke="#e0678e" stroke-width="5"/>
+        <!-- Gleaming white pearl -->
+        <circle cx="120" cy="144" r="18" fill="#fffdf7"/>
+        <circle cx="114" cy="138" r="5" fill="#ffffff" stroke="none"/>
+      </g>
+      ${sparkle(42, 42, 10)}
+      ${sparkle(198, 46, 9)}
+    `),
+
+    SMILE: () => wrapSvg('Big beaming sunshine smile', `
+      <g class="anim-bob">
+        <circle cx="120" cy="120" r="84" fill="#ffd247"/>
+        <path d="M62,72 C76,56 96,48 118,48" fill="none" stroke="#fff4b8" stroke-width="8"/>
+        ${cartoonEyes(88, 152, 98, 12, 16)}
+        ${cheeks(66, 174, 130, 14, '#ff7b8a')}
+        <!-- Wide joyful beaming grin -->
+        <path d="M74,134 C82,182 158,182 166,134 Z" fill="#ffffff"/>
+        <path d="M88,162 C104,154 136,154 152,162 C136,174 104,174 88,162 Z" fill="#ff5d73" stroke="none"/>
+      </g>
+      ${sparkle(28, 36, 10)}
+      ${sparkle(212, 42, 10)}
+    `),
+
+    DANCE: () => wrapSvg('Dancing cartoon shoes with floating musical notes', `
+      <g class="anim-bob">
+        <!-- Left dancing red shoe -->
+        <g transform="translate(-14, 12) rotate(-14 86 154)">
+          <path d="M40,164 L44,120 C56,118 70,126 84,126 L108,136 C126,142 134,152 132,168 L40,168 Z" fill="#ff4a3d"/>
+          <rect x="36" y="164" width="98" height="14" rx="6" fill="#ffffff"/>
+        </g>
+        <!-- Right dancing blue shoe -->
+        <g transform="translate(14, -8) rotate(14 156 154)">
+          <path d="M110,164 L114,120 C126,118 140,126 154,126 L178,136 C196,142 204,152 202,168 L110,168 Z" fill="#2f7de1"/>
+          <rect x="106" y="164" width="98" height="14" rx="6" fill="#ffffff"/>
+        </g>
+      </g>
+      <!-- Bouncing musical notes -->
+      <g class="anim-wag" style="transform-origin: 120px 68px">
+        <path d="M82,88 V36 L146,24 V74" fill="none" stroke="${INK}" stroke-width="7"/>
+        <ellipse cx="70" cy="90" rx="14" ry="10" transform="rotate(-18 70 90)" fill="#ffd247"/>
+        <ellipse cx="134" cy="78" rx="14" ry="10" transform="rotate(-18 134 78)" fill="#52cc5e"/>
+      </g>
+      ${sparkle(194, 52, 10)}
+      ${sparkle(38, 62, 9)}
+    `),
+
+    SLEEP: () => wrapSvg('Cozy pillow with peaceful sleeping moon and Zzz', `
+      <!-- Soft cloud pillow -->
+      <path d="M32,144 C26,116 44,104 68,112 C100,120 140,120 172,112 C196,104 214,116 208,144 C214,174 198,194 172,188 C138,180 102,180 68,188 C42,194 26,174 32,144 Z" fill="#a8d8ff"/>
+      <!-- Peaceful closed eyes & smile on pillow -->
+      <path d="M74,146 Q88,158 102,146 M138,146 Q152,158 166,146" fill="none" stroke-width="5"/>
+      <path d="M110,164 Q120,172 130,164" fill="none" stroke-width="4.5"/>
+      ${cheeks(66, 174, 158, 9)}
+      <!-- Floating Zzz & sleepy stars -->
+      <g class="anim-bob" fill="#ffd247" stroke="${INK}" stroke-width="3">
+        <text x="144" y="92" font-size="34" font-weight="700" font-family="Fredoka, sans-serif">Z</text>
+        <text x="172" y="64" font-size="28" font-weight="700" font-family="Fredoka, sans-serif">Z</text>
+        <text x="194" y="40" font-size="22" font-weight="700" font-family="Fredoka, sans-serif">z</text>
+      </g>
+      ${sparkle(56, 54, 11)}
+    `),
+
+    SLIDE: () => wrapSvg('Bright red playground slide with ladder', `
+      <!-- Ladder & top platform -->
+      <line x1="48" y1="64" x2="48" y2="206" stroke-width="7"/>
+      <line x1="78" y1="64" x2="78" y2="206" stroke-width="7"/>
+      <path d="M48,104 H78 M48,136 H78 M48,168 H78" fill="none" stroke-width="6"/>
+      <rect x="42" y="60" width="54" height="16" rx="5" fill="#2f7de1"/>
+      <path d="M48,60 V42 C48,32 90,32 90,42 V60" fill="none" stroke="#ffd247" stroke-width="6"/>
+      <!-- Swooping curved yellow-and-red slide chute -->
+      <path d="M84,68 C126,74 142,162 212,174 L212,196 C132,192 114,104 82,92 Z" fill="#ff4a3d"/>
+      <path d="M88,78 C126,86 144,168 206,182" fill="none" stroke="#ffd247" stroke-width="8"/>
+      <!-- Grass ground -->
+      <path d="M22,206 H222" fill="none" stroke="#52cc5e" stroke-width="10"/>
+      ${sparkle(178, 80, 11)}
+      ${sparkle(198, 122, 8)}
     `)
   };
 
