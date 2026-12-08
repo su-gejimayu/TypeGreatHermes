@@ -1057,7 +1057,6 @@
   }
 
   .activity-option-featured {
-    grid-column: 1 / -1;
     background: var(--hermes-mint-light);
 
     &:hover {

@@ -32,7 +32,6 @@
   const VALID_MODES = ['letters', 'numbers', 'both', 'words', 'words3', 'words4', 'words5'];
   const STARTUP_ACTIVITIES = {
     'alphabet-order': { mode: 'letters', order: 'sequential' },
-    'random-letters': { mode: 'letters', order: 'shuffle' },
     'letters-numbers': { mode: 'both', order: 'shuffle' },
     words3: { mode: 'words3', order: 'shuffle' },
     words4: { mode: 'words4', order: 'shuffle' },
@@ -41,7 +40,6 @@
   };
   const ACTIVITY_SHORTCUT_IDS = [
     'alphabet-order',
-    'random-letters',
     'letters-numbers',
     'words3',
     'words4',
@@ -2377,7 +2375,7 @@
     if (returning) {
       return `Welcome back to the shop, ${who}! What would you like to work on today?`;
     }
-    return `Lovely to meet you, ${who}! What would you like to work on today? The alphabet in order, random letters, letters and numbers, three letter words, four letter words, five letter words, or all available words?`;
+    return `Lovely to meet you, ${who}! What would you like to work on today? The alphabet, letters and numbers, three letter words, four letter words, five letter words, or all available words?`;
   }
 
   function hideAllModalSteps() {

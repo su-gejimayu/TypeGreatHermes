@@ -46,16 +46,15 @@ Kids shouldn't hit dead ends:
 - **Alphabet Champion Celebration**: Finishing `A → Z` in order unlocks a golden trophy modal and celebratory fanfare.
 
 ### Practice Modes & Settings
-On a first visit, tapping the brass shop bell button unlocks audio cleanly so Hermes welcomes the child from syllable one; returning players jump straight back to their personalised welcome *"Welcome back, …!"* Activity Picker (with a quick **Switch player** link). Right after startup, Hermes asks both out loud and on screen what to work on today (clickable or selectable with keys `1`–`7`), and you can switch anytime from the bottom-right **Settings** button (`#parent-options`):
-- **7 Startup Activity Choices & Practice Modes**:
-  - `The alphabet (in order)` (`A → Z`)
-  - `Random letters` (shuffled `A – Z`)
+On a first visit, tapping the brass shop bell button unlocks audio cleanly so Hermes welcomes the child from syllable one; returning players jump straight back to their personalised welcome *"Welcome back, …!"* Activity Picker (with a quick **Switch player** link). Right after startup, Hermes asks both out loud and on screen what to work on today (clickable or selectable with keys `1`–`6`), and you can switch anytime from the bottom-right **Settings** button (`#parent-options`):
+- **6 Startup Activity Choices & Practice Modes**:
+  - `The alphabet` (`A → Z`)
+  - `Letters & Numbers (randomized)` (`A – Z` & `0 – 9`)
+  - `3 Letter Words` (50 simple words)
+  - `4 Letter Words` (30 simple words)
+  - `5 Letter Words` (20 simple words curated for ages 4–8)
+  - `All available words` (100 words across 3-, 4-, and 5-letter words)
   - `Numbers (0 – 9 Woodland)` (available in Settings) with matching countable critter/treasure badges
-  - `Letters & Numbers` (`A – Z` & `0 – 9`)
-  - `3-Letter Words (50 Words)`
-  - `4-Letter Words (30 Words)`
-  - `5-Letter Words (20 Words)` — simple words curated for ages 4–8
-  - `All Available Words (100 Words)` — 3-, 4-, and 5-letter words organized across Animals, Everyday Objects & Food, Nature & World, and Action Verbs
 - **Parent & Child Controls**: Fun Shuffle vs. In Order prompting, **Shop Music** selector (*Hidden Agenda*, *George Street Shuffle*, *Fairytale Waltz*), **Show Lowercase Pairs (`D d`)**, **Fast Mode**, **Calm Mode** (gentler motion), Happy Thinking Music toggle, Read Words Aloud toggle, Highlight Key Immediately toggle, **Change Activity**, **Change Your Name**, Skip (`Next Prompt →`), and a persistent live / best streak tracker.
 
 ---
