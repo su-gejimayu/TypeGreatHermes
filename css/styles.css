@@ -594,107 +594,13 @@
     }
   }
 
-  /* Top Prompt Scroll Banner ("Type: CAT") */
+  /* Top Buzz Feedback Pill */
   .prompt-banner {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 0.24rem;
     text-align: center;
-  }
-
-  .prompt-heading {
-    position: relative;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.36rem;
-    margin-inline: 1rem;
-    padding-block: 0.32rem 0.38rem;
-    padding-inline: 1.55rem;
-    border-radius: 0.28rem;
-    font-family: var(--font-storybook);
-    font-size: clamp(1.35rem, 0.85rem + 2.15vmin, 2.55rem);
-    font-weight: 800;
-    letter-spacing: 0.02em;
-    color: color-mix(in oklab, #2c2a27, #5c3b1e var(--bg-color-pct, 0%));
-    background: linear-gradient(
-      180deg,
-      color-mix(in oklab, #ecebe3, #f3dca7 var(--bg-color-pct, 0%)) 0%,
-      color-mix(in oklab, #d8d5ca, #deb673 var(--bg-color-pct, 0%)) 100%
-    );
-    border: 3px solid var(--ink);
-    box-shadow:
-      inset 0 2px 0 rgb(255 255 255 / 0.45),
-      inset 0 -4px 0 rgb(90 56 22 / 0.18),
-      0 6px 0 rgb(16 14 24 / 0.42);
-    transition:
-      transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
-      opacity 0.2s ease,
-      color 0.25s ease,
-      background 0.25s ease;
-
-    &::before,
-    &::after {
-      content: '';
-      position: absolute;
-      inset-block: -0.26rem;
-      inline-size: 0.92rem;
-      border: 3px solid var(--ink);
-      border-radius: 0.48rem;
-      background: linear-gradient(
-        90deg,
-        color-mix(in oklab, #c2bfb4, #bc8f52 var(--bg-color-pct, 0%)) 0%,
-        color-mix(in oklab, #ecebe3, #f4dca6 var(--bg-color-pct, 0%)) 52%,
-        color-mix(in oklab, #b5b2a6, #ad7d42 var(--bg-color-pct, 0%)) 100%
-      );
-      box-shadow: 0 4px 0 rgb(16 14 24 / 0.35);
-      pointer-events: none;
-    }
-
-    &::before {
-      inset-inline-start: -0.78rem;
-    }
-
-    &::after {
-      inset-inline-end: -0.78rem;
-    }
-  }
-
-  .prompt-target-char {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.14em;
-    font-size: 1.12em;
-    font-weight: 700;
-  }
-
-  .prompt-word-char {
-    display: inline-block;
-    transition: transform 0.18s ease, opacity 0.18s ease;
-
-    &.is-typed {
-      opacity: 1;
-    }
-
-    &.is-current {
-      text-decoration: underline;
-      text-decoration-thickness: 0.12em;
-      text-underline-offset: 0.1em;
-    }
-
-    &.is-pending {
-      opacity: 0.45;
-    }
-  }
-
-  .prompt-bonus-tag {
-    font-size: 0.48em;
-    padding: 0.14em 0.5em;
-    margin-inline-end: 0.25em;
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    background: #ffe03b;
-    vertical-align: middle;
   }
 
   .buzz-feedback {
@@ -2210,15 +2116,6 @@
       }
     }
 
-    & .prompt-heading {
-      background: #f5f3ea;
-      animation: comic-buzz-shake 0.4s ease-in-out;
-
-      @media (prefers-reduced-motion: reduce) {
-        animation: none;
-      }
-    }
-
     & .tw-brows {
       transform: translateY(2px);
     }
@@ -2268,12 +2165,6 @@
     & .color-rainbow-arcs {
       opacity: 1;
       transform: scale(1);
-    }
-
-    & .prompt-heading {
-      background: linear-gradient(180deg, #fff1ba 0%, #f1c662 100%);
-      color: #4d2f12;
-      transform: scale(1.06);
     }
 
     /* Paper & Rainbow Letter */
@@ -2537,8 +2428,7 @@
     & .tw-flatcap,
     & .tw-brows,
     & .arms-celebrating,
-    & .scene-rig,
-    & .prompt-heading {
+    & .scene-rig {
       animation: none !important;
     }
   }

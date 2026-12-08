@@ -114,8 +114,6 @@
   const body = document.body;
   const announcer = document.getElementById('sr-announcer');
   const sceneRig = document.getElementById('scene-rig');
-  const promptPrefix = document.getElementById('prompt-prefix');
-  const promptTarget = document.getElementById('prompt-target');
   const buzzFeedback = document.getElementById('buzz-feedback');
   const paperSheet = document.getElementById('paper-sheet');
   const paperReplayBtn = document.getElementById('paper-replay-btn');
@@ -1596,33 +1594,10 @@
     });
   }
 
-  /** Sync top prompt banner & paper word slot states for multi-letter words */
+  /** Sync paper word slot states for multi-letter words */
   function syncWordProgressUI(justStampedIndex = -1) {
     const item = state.currentItem;
     if (!item || !isMultiCharItem(item)) return;
-
-    // Top HUD Banner
-    promptTarget.innerHTML = '';
-    if (item.isBonus) {
-      const bonus = document.createElement('span');
-      bonus.className = 'prompt-bonus-tag';
-      bonus.textContent = '★ BONUS';
-      promptTarget.appendChild(bonus);
-    }
-
-    item.key.split('').forEach((ch, idx) => {
-      const span = document.createElement('span');
-      span.className = 'prompt-word-char';
-      if (state.phase === 'celebrating' || idx < state.charIndex) {
-        span.classList.add('is-typed');
-      } else if (idx === state.charIndex) {
-        span.classList.add('is-current');
-      } else {
-        span.classList.add('is-pending');
-      }
-      span.textContent = ch;
-      promptTarget.appendChild(span);
-    });
 
     // Paper SVG Slots
     const slotEls = paperWordSlots.querySelectorAll('.word-slot-svg');
@@ -1679,7 +1654,6 @@
         ? `${item.key} ${item.key.toLowerCase()}`
         : item.key;
 
-    promptTarget.textContent = displayText;
     paperLetterText.textContent = displayText;
     paperLetterShadow.textContent = displayText;
 
@@ -1724,11 +1698,8 @@
     body.dataset.state = 'prompting';
     body.style.setProperty('--accent-hue', String(item.accentHue || 36));
 
-    // Clear old confetti
+    // Clear old confetti & buzz pill
     confettiLayer.innerHTML = '';
-
-    // Update top prompt banner
-    promptPrefix.textContent = multiChar ? 'Spell:' : 'Type:';
     buzzFeedback.hidden = true;
 
     if (multiChar) {
@@ -1830,7 +1801,6 @@
 
     const item = state.currentItem;
     const nextChar = getActiveTargetChar();
-    promptPrefix.textContent = 'Spell:';
     syncWordProgressUI(stampedIdx);
 
     // Reset progressive 5s colour & 10s red arrow timers for the new target letter!
@@ -1881,7 +1851,6 @@
     updateStreakUI({ bumped: true });
     buzzFeedback.hidden = true;
 
-    promptPrefix.textContent = 'Yay!';
     if (isMultiCharItem(item)) {
       syncWordProgressUI(item.key.length - 1);
     } else {
@@ -1963,9 +1932,6 @@
           ? pressedRaw.toUpperCase()
           : '';
 
-    promptPrefix.textContent = isMultiCharItem(item)
-      ? 'Try again! Spell:'
-      : 'Try again! Type:';
     if (!isMultiCharItem(item)) {
       renderSinglePaperGlyph(item);
     }
